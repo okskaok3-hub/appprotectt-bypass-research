@@ -3,936 +3,585 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bypassing AppProtectt — A 5-Layer Android Anti-Tamper Defeat</title>
+<title>Defeating AppProtectt — 5-Layer Android RASP Bypass</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--border:#30363d;
-  --text:#e6edf3;--text2:#8b949e;--text3:#6e7681;
-  --accent:#58a6ff;--accent2:#79c0ff;
-  --high:#f85149;--high-bg:rgba(248,81,73,.12);
-  --med:#d29922;--med-bg:rgba(210,153,34,.12);
-  --low:#e3b341;--low-bg:rgba(227,179,65,.1);
-  --green:#3fb950;--green-bg:rgba(63,185,80,.12);
-  --purple:#bc8cff;--purple-bg:rgba(188,140,255,.12);
-  --code-bg:#0d1117;--code-border:#21262d;
-  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
-  --mono:'SF Mono','Cascadia Code',Consolas,'Liberation Mono',Menlo,monospace;
+  --bg:#101012;--surface:#18181b;--surface2:#222225;
+  --text:#d4d0c8;--text2:#8a8780;--text3:#5a5854;
+  --accent:#c9553d;--accent2:#e0714f;
+  --teal:#3d9b8f;--teal-dim:rgba(61,155,143,.12);
+  --red:#c54040;--red-dim:rgba(197,64,64,.1);
+  --amber:#b8860b;--amber-dim:rgba(184,134,11,.1);
+  --border:#2a2a2d;--border2:#333336;
+  --mono:ui-monospace,'Cascadia Code','SF Mono','Fira Code',Consolas,monospace;
+  --sans:system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.7;font-size:16px;overflow-x:hidden}
-a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
-::selection{background:var(--accent);color:var(--bg)}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.65}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+::selection{background:var(--accent);color:#fff}
+code{font-family:var(--mono);font-size:.88em;color:#c5b89a;background:var(--surface);padding:.15em .35em;border-radius:3px}
+pre code{background:none;padding:0}
 
 /* NAV */
-.nav{position:sticky;top:0;z-index:100;background:rgba(13,17,23,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:.6rem 0}
-.nav-inner{max-width:1100px;margin:0 auto;padding:0 1.5rem;display:flex;align-items:center;gap:1.5rem;overflow-x:auto}
-.nav a{color:var(--text2);font-size:.82rem;white-space:nowrap;letter-spacing:.02em;transition:color .15s}
-.nav a:hover,.nav a.active{color:var(--text);text-decoration:none}
-.nav-logo{font-weight:700;color:var(--text)!important;font-size:.95rem;margin-right:auto;display:flex;align-items:center;gap:.45rem}
-.nav-logo svg{width:20px;height:20px}
+.nav{position:sticky;top:0;z-index:50;background:rgba(16,16,18,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:960px;margin:0 auto;padding:.55rem 2rem;display:flex;gap:1.6rem;align-items:center;overflow-x:auto}
+.nav-brand{font-family:var(--mono);font-weight:700;font-size:.85rem;color:var(--text);white-space:nowrap;margin-right:auto;letter-spacing:-.02em}
+.nav a:not(.nav-brand){font-size:.78rem;color:var(--text3);white-space:nowrap;transition:color .15s;font-family:var(--mono);letter-spacing:.02em}
+.nav a:not(.nav-brand):hover,.nav a.active{color:var(--text);text-decoration:none}
 
 /* LAYOUT */
-.container{max-width:1100px;margin:0 auto;padding:0 1.5rem}
-section{padding:4.5rem 0 2rem}
-h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:800;letter-spacing:-.03em;line-height:1.15}
-h2{font-size:1.65rem;font-weight:700;letter-spacing:-.02em;margin-bottom:1.2rem;padding-bottom:.6rem;border-bottom:1px solid var(--border)}
-h3{font-size:1.15rem;font-weight:600;margin-bottom:.6rem}
-p{color:var(--text2);margin-bottom:1rem}
+.wrap{max-width:960px;margin:0 auto;padding:0 2rem}
+section{padding:4rem 0 1.5rem}
+hr.sep{border:0;height:1px;background:var(--border);margin:0}
 
-/* HERO */
-.hero{padding:6rem 0 3rem;text-align:center;position:relative}
-.hero::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:800px;height:400px;background:radial-gradient(ellipse,rgba(88,166,255,.08) 0%,transparent 70%);pointer-events:none}
-.hero h1{margin-bottom:1rem}
-.hero h1 .accent{color:var(--accent)}
-.hero .subtitle{font-size:1.15rem;color:var(--text2);max-width:680px;margin:0 auto 2rem}
-.hero-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-bottom:2.5rem}
-.badge{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .75rem;border-radius:2rem;font-size:.78rem;font-weight:600;letter-spacing:.02em;border:1px solid}
-.badge-high{color:var(--high);border-color:var(--high);background:var(--high-bg)}
-.badge-med{color:var(--med);border-color:var(--med);background:var(--med-bg)}
-.badge-low{color:var(--low);border-color:var(--low);background:var(--low-bg)}
-.badge-info{color:var(--accent);border-color:var(--accent);background:rgba(88,166,255,.1)}
-.badge-green{color:var(--green);border-color:var(--green);background:var(--green-bg)}
-.badge-purple{color:var(--purple);border-color:var(--purple);background:var(--purple-bg)}
-.hero-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;max-width:600px;margin:0 auto}
-.stat{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1.2rem 1rem;text-align:center}
-.stat-num{font-size:1.8rem;font-weight:800;color:var(--text);display:block}
-.stat-label{font-size:.78rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+/* TYPOGRAPHY */
+h1{font-family:var(--mono);font-size:clamp(1.6rem,4.5vw,2.6rem);font-weight:800;letter-spacing:-.04em;line-height:1.1;color:#eee}
+h2{font-family:var(--mono);font-size:1.1rem;font-weight:700;letter-spacing:-.01em;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:1.2rem}
+h3{font-size:.95rem;font-weight:600;margin-bottom:.4rem}
+p{color:var(--text2);margin-bottom:.8rem}
+p strong{color:var(--text)}
 
-/* CARDS */
-.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:1.5rem;margin-bottom:1rem;transition:border-color .2s}
-.card:hover{border-color:var(--text3)}
-.card-header{display:flex;align-items:flex-start;gap:.75rem;margin-bottom:.6rem}
-.card-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
-.layer-grid{display:grid;gap:1rem}
+/* HEADER */
+.header{padding:5rem 0 3rem;border-bottom:1px solid var(--border)}
+.header p{font-size:1.05rem;max-width:640px;margin-top:1rem;line-height:1.6}
+.header-meta{display:flex;gap:1.5rem;margin-top:1.5rem;flex-wrap:wrap}
+.header-meta span{font-family:var(--mono);font-size:.75rem;color:var(--text3);letter-spacing:.03em}
+.header-meta span b{color:var(--text2);font-weight:600}
+
+/* SEVERITY INLINE */
+.sev{font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.04em;padding:.15em .5em;border-radius:2px;vertical-align:middle}
+.sev-h{color:var(--red);background:var(--red-dim)}
+.sev-m{color:var(--amber);background:var(--amber-dim)}
+.sev-l{color:var(--text3);background:var(--surface2)}
+
+/* VENDOR */
+.vendor-grid{display:grid;grid-template-columns:280px 1fr;gap:2rem;margin-top:1rem}
+.vendor-facts{font-size:.85rem;line-height:2}
+.vendor-facts dt{color:var(--text3);font-family:var(--mono);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;float:left;clear:left;width:90px}
+.vendor-facts dd{margin-left:100px;color:var(--text)}
+.match-table{width:100%;border-collapse:collapse;font-size:.82rem}
+.match-table th{text-align:left;padding:.5rem .6rem;color:var(--text3);font-family:var(--mono);font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--border2)}
+.match-table td{padding:.45rem .6rem;border-bottom:1px solid var(--border);vertical-align:top}
+.match-table td:last-child{color:var(--teal);font-family:var(--mono);font-size:.75rem;text-align:center;width:28px}
+.match-table tr:last-child td{border-bottom:none}
+
+/* DIAGRAM */
+.diagram{overflow-x:auto;margin:1rem 0 0;padding:1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:6px}
+.diagram svg{display:block;margin:0 auto}
+
+/* LAYERS */
+.layer{display:grid;grid-template-columns:2.5rem 1fr;gap:.8rem;padding:1rem 0;border-bottom:1px solid var(--border)}
+.layer:last-child{border-bottom:none}
+.layer-num{font-family:var(--mono);font-size:1.4rem;font-weight:800;color:var(--border2);line-height:1}
+.layer-lib{font-family:var(--mono);font-size:.78rem;color:var(--accent2)}
+.layer p{margin-bottom:0;font-size:.88rem}
+.layer-why{margin-top:.5rem;font-size:.82rem;color:var(--text3);border-left:2px solid var(--teal);padding-left:.8rem}
+.layer-why strong{color:var(--teal);font-weight:600}
 
 /* FINDINGS */
-.finding{position:relative;padding-left:1rem;border-left:3px solid var(--border)}
-.finding.sev-high{border-left-color:var(--high)}
-.finding.sev-med{border-left-color:var(--med)}
-.finding.sev-low{border-left-color:var(--low)}
-.finding-head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.4rem}
-.finding-id{font-family:var(--mono);font-size:.78rem;color:var(--text3)}
+.finding{padding:.8rem 0;border-bottom:1px solid var(--border)}
+.finding:last-child{border-bottom:none}
+.finding-row{display:flex;align-items:baseline;gap:.6rem}
+.finding-id{font-family:var(--mono);font-size:.72rem;color:var(--text3);min-width:30px}
+.finding p{margin:0;font-size:.88rem;color:var(--text2)}
+.finding p strong{color:var(--text)}
 
-/* CODE */
-.code-block{position:relative;background:var(--code-bg);border:1px solid var(--code-border);border-radius:8px;overflow:hidden;margin:1rem 0}
-.code-header{display:flex;align-items:center;justify-content:space-between;padding:.5rem 1rem;background:var(--bg3);border-bottom:1px solid var(--code-border);font-size:.78rem;color:var(--text3)}
-.code-lang{font-family:var(--mono);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-.code-copy{background:none;border:1px solid var(--border);color:var(--text2);padding:.2rem .6rem;border-radius:4px;cursor:pointer;font-size:.72rem;font-family:var(--font);transition:all .15s}
-.code-copy:hover{border-color:var(--text3);color:var(--text)}
-pre{margin:0;padding:1rem;overflow-x:auto;font-family:var(--mono);font-size:.82rem;line-height:1.65;color:var(--text)}
-pre code{font-family:inherit}
+/* TERMINAL CODE */
+.term{background:#0a0a0c;border:1px solid var(--border);border-radius:5px;overflow:hidden;margin:1rem 0}
+.term-bar{display:flex;align-items:center;gap:.5rem;padding:.4rem .8rem;background:var(--surface);border-bottom:1px solid var(--border);font-family:var(--mono);font-size:.7rem;color:var(--text3)}
+.term-dots{display:flex;gap:5px}
+.term-dots i{width:9px;height:9px;border-radius:50%;background:var(--border2);display:block}
+.term-title{margin-left:.5rem}
+.term pre{margin:0;padding:.8rem 1rem;overflow-x:auto;font-family:var(--mono);font-size:.8rem;line-height:1.6;color:#a09880}
+.term .kw{color:#cc7a5a}.term .fn{color:#b8a0d0}.term .str{color:#8ab89a}
+.term .num{color:#8ab8d0}.term .cm{color:#555;font-style:italic}.term .op{color:#cc7a5a}
 
-/* SYNTAX HIGHLIGHTING — inline classes */
-.kw{color:#ff7b72} /* keywords: var, function, if, return, new, for */
-.fn{color:#d2a8ff} /* function names */
-.str{color:#a5d6ff} /* strings */
-.num{color:#79c0ff} /* numbers */
-.cm{color:#6e7681;font-style:italic} /* comments */
-.op{color:#ff7b72} /* operators */
-.ty{color:#ffa657} /* types / class names */
-.pr{color:#ffa657} /* properties */
-.bi{color:#d2a8ff} /* built-ins */
-.an{color:#3fb950} /* annotations */
-
-/* SVG DIAGRAM */
-.diagram-wrap{overflow-x:auto;margin:1.5rem 0;padding:1rem 0}
-.diagram-wrap svg{display:block;margin:0 auto}
-
-/* TABLE */
-.addr-table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1rem 0}
-.addr-table th{text-align:left;padding:.6rem .8rem;background:var(--bg3);border:1px solid var(--border);font-weight:600;color:var(--text2);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
-.addr-table td{padding:.55rem .8rem;border:1px solid var(--border);font-family:var(--mono);font-size:.8rem}
-.addr-table tr:hover td{background:var(--bg3)}
+/* ADDR TABLE */
+.addr{width:100%;border-collapse:collapse;font-size:.8rem;margin:.5rem 0}
+.addr th{text-align:left;padding:.4rem .6rem;color:var(--text3);font-family:var(--mono);font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--border2);font-weight:600}
+.addr td{padding:.35rem .6rem;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:.78rem}
+.addr tr:hover td{background:var(--surface)}
+.addr .lib{color:var(--accent2)}
+.addr .act{color:var(--teal)}
 
 /* TOOLS */
-.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1rem}
-.tool-card{display:flex;align-items:flex-start;gap:1rem}
-.tool-icon{width:42px;height:42px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.2rem}
-.tool-name{font-weight:600;color:var(--text);font-size:.95rem}
-.tool-desc{font-size:.82rem;color:var(--text2);margin-top:.15rem}
+.tool-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0;margin:.5rem 0}
+.tool-item{padding:.7rem 0;border-bottom:1px solid var(--border)}
+.tool-item:nth-child(odd){padding-right:1.5rem}
+.tool-item:nth-child(even){padding-left:1.5rem;border-left:1px solid var(--border)}
+.tool-name{font-family:var(--mono);font-size:.82rem;font-weight:700;color:var(--text)}
+.tool-ver{font-size:.72rem;color:var(--text3);margin-left:.4rem}
+.tool-desc{font-size:.8rem;color:var(--text2);margin-top:.15rem;line-height:1.5}
 
-/* COLLAPSIBLE */
-details{margin:.6rem 0}
-details summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:.9rem;padding:.4rem 0;list-style:none}
-details summary::before{content:'▸ ';color:var(--text3);transition:transform .15s}
-details[open] summary::before{content:'▾ '}
-details summary::-webkit-details-marker{display:none}
+/* PHASE STEPS */
+.phase{margin-bottom:2rem}
+.phase-title{font-family:var(--mono);font-size:.82rem;color:var(--accent);margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
+.phase-title::before{content:'';width:16px;height:1px;background:var(--accent)}
+.phase p{font-size:.88rem;margin-bottom:.6rem}
 
 /* FOOTER */
-footer{border-top:1px solid var(--border);padding:2.5rem 0;text-align:center;color:var(--text3);font-size:.82rem;margin-top:2rem}
-footer .heart{color:var(--high)}
+footer{border-top:1px solid var(--border);padding:2rem 0;text-align:center;font-family:var(--mono);font-size:.72rem;color:var(--text3);letter-spacing:.03em}
 
-/* SCROLL PROGRESS */
-.progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--purple));z-index:200;transition:width .1s}
-
-/* TOC highlight */
-.toc-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;margin-right:.4rem;opacity:0;transition:opacity .2s}
-.nav a.active .toc-dot{opacity:1}
-
-/* RESPONSIVE */
-@media(max-width:768px){
-  section{padding:3rem 0 1.5rem}
-  .hero{padding:4rem 0 2rem}
-  h1{font-size:1.8rem}
-  h2{font-size:1.3rem}
-  .hero-stats{grid-template-columns:repeat(2,1fr)}
-  .tool-grid{grid-template-columns:1fr}
-  .nav-inner{gap:.8rem}
-  .addr-table{font-size:.75rem}
-  .addr-table th,.addr-table td{padding:.4rem .5rem}
-  pre{font-size:.75rem;padding:.75rem}
-}
-@media(max-width:480px){
-  .hero-stats{grid-template-columns:1fr 1fr}
-  .container{padding:0 1rem}
+@media(max-width:700px){
+  .wrap{padding:0 1.2rem}
+  .vendor-grid{grid-template-columns:1fr}
+  .header{padding:3rem 0 2rem}
+  section{padding:2.5rem 0 1rem}
+  .tool-item:nth-child(even){padding-left:0;border-left:none}
+  .layer{grid-template-columns:1fr}
+  .layer-num{display:none}
+  .header-meta{flex-direction:column;gap:.4rem}
 }
 </style>
 </head>
 <body>
 
-<!-- SCROLL PROGRESS -->
-<div class="progress" id="progress"></div>
-
-<!-- NAV -->
 <nav class="nav">
 <div class="nav-inner">
-  <a href="#" class="nav-logo">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-    AppProtectt Research
-  </a>
-  <a href="#vendor"><span class="toc-dot"></span>Vendor</a>
-  <a href="#architecture"><span class="toc-dot"></span>Architecture</a>
-  <a href="#layers"><span class="toc-dot"></span>Layers</a>
-  <a href="#findings"><span class="toc-dot"></span>Findings</a>
-  <a href="#bypass"><span class="toc-dot"></span>Bypass</a>
-  <a href="#addresses"><span class="toc-dot"></span>Addresses</a>
-  <a href="#tools"><span class="toc-dot"></span>Tools</a>
+  <a href="#" class="nav-brand">appprotectt//research</a>
+  <a href="#vendor">vendor</a>
+  <a href="#arch">architecture</a>
+  <a href="#layers">layers</a>
+  <a href="#findings">findings</a>
+  <a href="#bypass">bypass</a>
+  <a href="#addrs">addresses</a>
+  <a href="#tools">tools</a>
 </div>
 </nav>
 
-<!-- HERO -->
-<section class="hero" id="top">
-<div class="container">
-  <h1>Bypassing <span class="accent">AppProtectt</span></h1>
-  <p class="subtitle">A complete teardown of a commercial 5-layer Android anti-tamper SDK — and the single Frida script that defeats every layer at once.</p>
-  <div class="hero-badges">
-    <span class="badge badge-high">1 High Severity</span>
-    <span class="badge badge-med">4 Medium Severity</span>
-    <span class="badge badge-low">1 Low Severity</span>
-    <span class="badge badge-info">5 Protection Layers</span>
-    <span class="badge badge-green">Full Bypass Achieved</span>
-  </div>
-  <div class="hero-stats">
-    <div class="stat"><span class="stat-num">5</span><span class="stat-label">Layers Defeated</span></div>
-    <div class="stat"><span class="stat-num">6</span><span class="stat-label">Findings</span></div>
-    <div class="stat"><span class="stat-num">3</span><span class="stat-label">Native Libraries</span></div>
-    <div class="stat"><span class="stat-num">1</span><span class="stat-label">Script</span></div>
+<header class="header">
+<div class="wrap">
+  <h1>Defeating AppProtectt</h1>
+  <p>Complete teardown of a commercial 5-layer Android RASP SDK and the single Frida script that beats all of them. No zero-days. No custom exploits. Just <code>Interceptor.replace</code> and two <code>setprop</code> commands.</p>
+  <div class="header-meta">
+    <span><b>Target</b> AppProtectt SDK v4.13.0</span>
+    <span><b>Tool</b> Frida 16.7.19</span>
+    <span><b>Env</b> Android 13 / API 33 x86_64</span>
+    <span><b>Findings</b> 1 High · 4 Medium · 1 Low</span>
   </div>
 </div>
-</section>
+</header>
 
 <!-- VENDOR -->
 <section id="vendor">
-<div class="container">
-  <h2>Vendor — Protectt.ai Labs Pvt. Ltd.</h2>
-  <p>AppProtectt is a commercial RASP (Runtime Application Self-Protection) SDK built by <strong style="color:var(--text)">Protectt.ai Labs Pvt. Ltd.</strong>, a Mumbai-based security company targeting the BFSI and fintech mobile app market. Understanding the vendor's claims is essential context for evaluating the bypass.</p>
-
-  <div class="card" style="margin-bottom:1.5rem">
-    <div class="card-header">
-      <div class="card-icon" style="background:var(--purple-bg);color:var(--purple)">🏢</div>
-      <div>
-        <h3 style="margin-bottom:.2rem">Company Profile</h3>
-        <p style="margin-bottom:0;font-size:.85rem">Key facts about the SDK vendor</p>
-      </div>
+<div class="wrap">
+  <h2>Vendor</h2>
+  <div class="vendor-grid">
+    <div>
+      <h3 style="font-size:1.1rem;margin-bottom:.8rem">Protectt.ai Labs Pvt. Ltd.</h3>
+      <dl class="vendor-facts">
+        <dt>Founded</dt><dd>2018</dd>
+        <dt>HQ</dt><dd>Mumbai, India</dd>
+        <dt>Founders</dt><dd>Manish Mimani, Mohanraj Selvaraj</dd>
+        <dt>Market</dt><dd>BFSI, fintech, government</dd>
+        <dt>Claims</dt><dd>150+ runtime controls, &lt;2 MB, sub-50ms</dd>
+        <dt>Listed</dt><dd>AWS & Microsoft Marketplaces</dd>
+        <dt>Web</dt><dd><a href="https://protectt.ai">protectt.ai</a></dd>
+      </dl>
     </div>
-    <table class="addr-table" style="margin-top:.8rem">
-      <tr><td style="width:160px;color:var(--text2);font-family:var(--font);font-weight:600">Founded</td><td style="font-family:var(--font)">2018, Mumbai, India</td></tr>
-      <tr><td style="color:var(--text2);font-family:var(--font);font-weight:600">Founders</td><td style="font-family:var(--font)">Manish Mimani (CEO), Mohanraj Selvaraj (Co-Founder)</td></tr>
-      <tr><td style="color:var(--text2);font-family:var(--font);font-weight:600">HQ</td><td style="font-family:var(--font)">Runwal Square, Andheri East, Mumbai 400059</td></tr>
-      <tr><td style="color:var(--text2);font-family:var(--font);font-weight:600">Market</td><td style="font-family:var(--font)">BFSI / fintech / government mobile apps — heavy India focus</td></tr>
-      <tr><td style="color:var(--text2);font-family:var(--font);font-weight:600">Claims</td><td style="font-family:var(--font)">150+ runtime controls · sub-50 ms latency · &lt;2 MB SDK</td></tr>
-      <tr><td style="color:var(--text2);font-family:var(--font);font-weight:600">Compliance</td><td style="font-family:var(--font)">RBI DPSC · SEBI CSCRF · PCI DSS · ISO 27001 · OWASP MASVS</td></tr>
-      <tr><td style="color:var(--text2);font-family:var(--font);font-weight:600">Listed on</td><td style="font-family:var(--font)">AWS Marketplace · Microsoft Marketplace</td></tr>
-      <tr><td style="color:var(--text2);font-family:var(--font);font-weight:600">Website</td><td style="font-family:var(--font)"><a href="https://protectt.ai/" target="_blank" rel="noopener">protectt.ai</a></td></tr>
-    </table>
+    <div>
+      <p style="font-size:.85rem;margin-bottom:.8rem">Every marketed feature was found and confirmed in the reversed binary. Package namespace <code>ai.protectt.*</code> maps directly to the company domain.</p>
+      <table class="match-table">
+        <thead><tr><th>Marketed</th><th>Reversed</th><th></th></tr></thead>
+        <tbody>
+          <tr><td>"150+ autonomous runtime controls"</td><td>5 layers: native abort, integrity gate, detector threads, rule engine, 3rd-party SDKs</td><td>✓</td></tr>
+          <tr><td>"Configure Policies — Block, Warn, Log, Close"</td><td>Server rule engine (ruleid 47/250/1036) → <code>System.exit(0)</code></td><td>✓</td></tr>
+          <tr><td>"OTA policy updates"</td><td><code>ReleaseAppProtectRuntime</code> processes server rules dynamically</td><td>✓</td></tr>
+          <tr><td>"Anti-hooking"</td><td>Frida Gum detector (<code>sub_7da20</code>), linker detector (<code>sub_7d520</code>)</td><td>✓</td></tr>
+          <tr><td>"Root detection"</td><td><code>sys.oem_unlock_allowed</code>, su paths, Magisk mount checks</td><td>✓</td></tr>
+          <tr><td>"Emulator detection"</td><td><code>doInitV()</code> — Build.getRadioVersion, ro.product.*, sys.usb.configfs</td><td>✓</td></tr>
+          <tr><td>"Single line integration"</td><td><code>AppProtectInitializer</code> via Hilt/AndroidX Startup</td><td>✓</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
-
-  <h3 style="margin-top:2rem">Marketed Claims vs. Reversed Binary</h3>
-  <p>Every marketed feature was confirmed in the reversed binary — the question is not <em>whether</em> the controls exist, but <em>how robust</em> they are against instrumentation.</p>
-
-  <table class="addr-table">
-    <thead>
-      <tr>
-        <th style="width:42%">Marketed Feature</th>
-        <th style="width:42%">Found in Binary</th>
-        <th style="width:16%;text-align:center">Status</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td style="font-family:var(--font)">"150+ autonomous runtime controls"</td>
-        <td style="font-family:var(--font)">5 layers: native abort, integrity gate, detector threads, rule engine, 3rd-party SDKs</td>
-        <td style="text-align:center;color:var(--green)">✓ Confirmed</td>
-      </tr>
-      <tr>
-        <td style="font-family:var(--font)">Configure Policies — Block, Warn, Log, Close</td>
-        <td>Server rule engine (ruleid 47/250/1036) → System.exit(0)</td>
-        <td style="text-align:center;color:var(--green)">✓ Confirmed</td>
-      </tr>
-      <tr>
-        <td style="font-family:var(--font)">OTA policy updates</td>
-        <td style="font-family:var(--font)">ReleaseAppProtectRuntime processes server rules dynamically</td>
-        <td style="text-align:center;color:var(--green)">✓ Confirmed</td>
-      </tr>
-      <tr>
-        <td style="font-family:var(--font)">Anti-hooking</td>
-        <td>Frida Gum detector (sub_7da20), linker detector (sub_7d520)</td>
-        <td style="text-align:center;color:var(--green)">✓ Confirmed</td>
-      </tr>
-      <tr>
-        <td style="font-family:var(--font)">Root detection</td>
-        <td>sys.oem_unlock_allowed, su paths, Magisk mount checks</td>
-        <td style="text-align:center;color:var(--green)">✓ Confirmed</td>
-      </tr>
-      <tr>
-        <td style="font-family:var(--font)">Emulator detection</td>
-        <td>doInitV() — Build.getRadioVersion, ro.product.*, sys.usb.configfs</td>
-        <td style="text-align:center;color:var(--green)">✓ Confirmed</td>
-      </tr>
-      <tr>
-        <td style="font-family:var(--font)">Single line of code integration</td>
-        <td style="font-family:var(--font)">AppProtectInitializer via Hilt/AndroidX Startup</td>
-        <td style="text-align:center;color:var(--green)">✓ Confirmed</td>
-      </tr>
-      <tr>
-        <td style="font-family:var(--font)">Package namespace ai.protectt.*</td>
-        <td style="font-family:var(--font)">Maps directly to company domain protectt.ai</td>
-        <td style="text-align:center;color:var(--green)">✓ Confirmed</td>
-      </tr>
-    </tbody>
-  </table>
 </div>
 </section>
+<hr class="sep">
 
 <!-- ARCHITECTURE -->
-<section id="architecture">
-<div class="container">
+<section id="arch">
+<div class="wrap">
   <h2>Protection Architecture</h2>
-  <p>AppProtectt deploys a defense-in-depth strategy across native and Java layers. The SDK initializes during app startup, spinning up background detector threads before the application code runs. Every check terminates the process on failure — but every termination path is client-side.</p>
-
-  <div class="diagram-wrap">
-    <svg viewBox="0 0 900 520" width="900" height="520" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
+  <p>Defense-in-depth across native and Java layers. Every check terminates the process on failure — but every termination path is client-side.</p>
+  <div class="diagram">
+    <svg viewBox="0 0 880 440" width="880" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto">
       <defs>
-        <marker id="arrow" viewBox="0 0 10 7" refX="9" refY="3.5" markerWidth="8" markerHeight="6" orient="auto-start-reverse">
-          <path d="M0 0 L10 3.5 L0 7 z" fill="#58a6ff"/>
-        </marker>
-        <marker id="arrow-red" viewBox="0 0 10 7" refX="9" refY="3.5" markerWidth="8" markerHeight="6" orient="auto-start-reverse">
-          <path d="M0 0 L10 3.5 L0 7 z" fill="#f85149"/>
-        </marker>
-        <marker id="arrow-green" viewBox="0 0 10 7" refX="9" refY="3.5" markerWidth="8" markerHeight="6" orient="auto-start-reverse">
-          <path d="M0 0 L10 3.5 L0 7 z" fill="#3fb950"/>
-        </marker>
-        <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#58a6ff" stop-opacity=".15"/><stop offset="100%" stop-color="#bc8cff" stop-opacity=".05"/></linearGradient>
+        <marker id="a" viewBox="0 0 10 7" refX="9" refY="3.5" markerWidth="7" markerHeight="5" orient="auto"><path d="M0 0L10 3.5 0 7z" fill="#5a5854"/></marker>
+        <marker id="ar" viewBox="0 0 10 7" refX="9" refY="3.5" markerWidth="7" markerHeight="5" orient="auto"><path d="M0 0L10 3.5 0 7z" fill="#c54040"/></marker>
+        <marker id="ag" viewBox="0 0 10 7" refX="9" refY="3.5" markerWidth="7" markerHeight="5" orient="auto"><path d="M0 0L10 3.5 0 7z" fill="#3d9b8f"/></marker>
       </defs>
 
-      <!-- Background -->
-      <rect width="900" height="520" rx="12" fill="#0d1117"/>
-      <rect x="10" y="10" width="880" height="500" rx="8" fill="url(#glow)" stroke="#30363d" stroke-width="1"/>
+      <!-- top row: startup chain -->
+      <rect x="20" y="20" width="120" height="40" rx="4" fill="none" stroke="#333336"/>
+      <text x="80" y="44" text-anchor="middle" fill="#8a8780" font-family="ui-monospace,monospace" font-size="11">App.onCreate</text>
 
-      <!-- Title -->
-      <text x="450" y="40" text-anchor="middle" fill="#8b949e" font-family="system-ui,sans-serif" font-size="12" letter-spacing="2" font-weight="600">APPPROTECTT INITIALIZATION FLOW</text>
+      <line x1="140" y1="40" x2="180" y2="40" stroke="#5a5854" marker-end="url(#a)"/>
 
-      <!-- App Startup -->
-      <rect x="40" y="65" width="140" height="48" rx="8" fill="#161b22" stroke="#30363d"/>
-      <text x="110" y="93" text-anchor="middle" fill="#e6edf3" font-family="system-ui,sans-serif" font-size="13" font-weight="600">App Startup</text>
+      <rect x="182" y="20" width="150" height="40" rx="4" fill="none" stroke="#c9553d"/>
+      <text x="257" y="38" text-anchor="middle" fill="#c9553d" font-family="ui-monospace,monospace" font-size="10" font-weight="700">AppProtectt Init</text>
+      <text x="257" y="52" text-anchor="middle" fill="#5a5854" font-family="ui-monospace,monospace" font-size="9">NativeInteractor</text>
 
-      <!-- Arrow 1 -->
-      <line x1="180" y1="89" x2="230" y2="89" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <line x1="332" y1="40" x2="362" y2="40" stroke="#5a5854" marker-end="url(#a)"/>
+      <text x="395" y="37" text-anchor="middle" fill="#5a5854" font-family="ui-monospace,monospace" font-size="9">FLAG_DEBUGGABLE?</text>
+      <text x="395" y="49" text-anchor="middle" fill="#8a8780" font-family="ui-monospace,monospace" font-size="9">if set → skip all</text>
 
-      <!-- SDK Init -->
-      <rect x="232" y="65" width="160" height="48" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.5"/>
-      <text x="312" y="85" text-anchor="middle" fill="#58a6ff" font-family="system-ui,sans-serif" font-size="11" font-weight="700">AppProtectt Init</text>
-      <text x="312" y="101" text-anchor="middle" fill="#6e7681" font-family="monospace" font-size="9">doInitV()</text>
+      <!-- layer boxes row -->
+      <line x1="257" y1="60" x2="257" y2="90" stroke="#5a5854" marker-end="url(#a)"/>
 
-      <!-- Arrow 2 down -->
-      <line x1="312" y1="113" x2="312" y2="150" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arrow)"/>
+      <!-- L1 -->
+      <rect x="20" y="92" width="190" height="58" rx="4" fill="var(--surface)" stroke="#b8860b" stroke-width="1.5"/>
+      <text x="30" y="112" fill="#b8860b" font-family="ui-monospace,monospace" font-size="9" font-weight="700">L1 EMULATOR DETECT</text>
+      <text x="30" y="126" fill="#8a8780" font-family="ui-monospace,monospace" font-size="9">libfqvsvgwg.so → doInitV()</text>
+      <text x="30" y="140" fill="#5a5854" font-family="ui-monospace,monospace" font-size="8.5">Build.radio, sys.oem_unlock, ro.product</text>
 
-      <!-- LAYER 1: Emulator Detection -->
-      <rect x="40" y="152" width="200" height="70" rx="8" fill="#161b22" stroke="#d29922" stroke-width="1.5"/>
-      <rect x="40" y="152" width="200" height="22" rx="8" fill="#d29922" fill-opacity=".12"/>
-      <text x="140" y="168" text-anchor="middle" fill="#d29922" font-family="system-ui,sans-serif" font-size="10" font-weight="700">LAYER 1 — EMULATOR DETECT</text>
-      <text x="140" y="188" text-anchor="middle" fill="#8b949e" font-family="monospace" font-size="9">libfqvsvgwg.so</text>
-      <text x="140" y="203" text-anchor="middle" fill="#6e7681" font-family="monospace" font-size="9">sub_50f30 → SIGABRT</text>
+      <!-- L2 -->
+      <rect x="230" y="92" width="190" height="58" rx="4" fill="var(--surface)" stroke="#b8860b" stroke-width="1.5"/>
+      <text x="240" y="112" fill="#b8860b" font-family="ui-monospace,monospace" font-size="9" font-weight="700">L2 INTEGRITY GATE</text>
+      <text x="240" y="126" fill="#8a8780" font-family="ui-monospace,monospace" font-size="9">checkManager() → rrr()</text>
+      <text x="240" y="140" fill="#5a5854" font-family="ui-monospace,monospace" font-size="8.5">must return "4.13.0" or crash</text>
 
-      <!-- LAYER 2: Version Gate -->
-      <rect x="260" y="152" width="200" height="70" rx="8" fill="#161b22" stroke="#d29922" stroke-width="1.5"/>
-      <rect x="260" y="152" width="200" height="22" rx="8" fill="#d29922" fill-opacity=".12"/>
-      <text x="360" y="168" text-anchor="middle" fill="#d29922" font-family="system-ui,sans-serif" font-size="10" font-weight="700">LAYER 2 — INTEGRITY GATE</text>
-      <text x="360" y="188" text-anchor="middle" fill="#8b949e" font-family="monospace" font-size="9">checkManager() → rrr()</text>
-      <text x="360" y="203" text-anchor="middle" fill="#6e7681" font-family="monospace" font-size="9">must return "4.13.0"</text>
+      <!-- L3 -->
+      <rect x="440" y="92" width="190" height="58" rx="4" fill="var(--surface)" stroke="#b8860b" stroke-width="1.5"/>
+      <text x="450" y="112" fill="#b8860b" font-family="ui-monospace,monospace" font-size="9" font-weight="700">L3 DETECTOR THREADS</text>
+      <text x="450" y="126" fill="#8a8780" font-family="ui-monospace,monospace" font-size="9">libwueszxzj.so pthreads</text>
+      <text x="450" y="140" fill="#5a5854" font-family="ui-monospace,monospace" font-size="8.5">Gum + linker + signal → exit(1)</text>
 
-      <!-- LAYER 3: Detector Threads -->
-      <rect x="480" y="152" width="200" height="70" rx="8" fill="#161b22" stroke="#d29922" stroke-width="1.5"/>
-      <rect x="480" y="152" width="200" height="22" rx="8" fill="#d29922" fill-opacity=".12"/>
-      <text x="580" y="168" text-anchor="middle" fill="#d29922" font-family="system-ui,sans-serif" font-size="10" font-weight="700">LAYER 3 — DETECTOR THREADS</text>
-      <text x="580" y="188" text-anchor="middle" fill="#8b949e" font-family="monospace" font-size="9">libwueszxzj.so pthreads</text>
-      <text x="580" y="203" text-anchor="middle" fill="#6e7681" font-family="monospace" font-size="9">3 scanners → exit(1)</text>
+      <!-- L4 -->
+      <rect x="650" y="92" width="210" height="58" rx="4" fill="var(--surface)" stroke="#b8860b" stroke-width="1.5"/>
+      <text x="660" y="112" fill="#b8860b" font-family="ui-monospace,monospace" font-size="9" font-weight="700">L4 JAVA RULE ENGINE</text>
+      <text x="660" y="126" fill="#8a8780" font-family="ui-monospace,monospace" font-size="9">NativeInteractor getters</text>
+      <text x="660" y="140" fill="#5a5854" font-family="ui-monospace,monospace" font-size="8.5">rules 47/250/1036 → System.exit(0)</text>
 
-      <!-- LAYER 4: Java Reporting -->
-      <rect x="700" y="152" width="170" height="70" rx="8" fill="#161b22" stroke="#d29922" stroke-width="1.5"/>
-      <rect x="700" y="152" width="170" height="22" rx="8" fill="#d29922" fill-opacity=".12"/>
-      <text x="785" y="168" text-anchor="middle" fill="#d29922" font-family="system-ui,sans-serif" font-size="10" font-weight="700">LAYER 4 — JAVA REPORT</text>
-      <text x="785" y="188" text-anchor="middle" fill="#8b949e" font-family="monospace" font-size="9">NativeInteractor</text>
-      <text x="785" y="203" text-anchor="middle" fill="#6e7681" font-family="monospace" font-size="9">System.exit(0)</text>
+      <!-- arrows between layers -->
+      <line x1="210" y1="121" x2="230" y2="121" stroke="#5a5854" marker-end="url(#a)"/>
+      <line x1="420" y1="121" x2="440" y2="121" stroke="#5a5854" marker-end="url(#a)"/>
+      <line x1="630" y1="121" x2="650" y2="121" stroke="#5a5854" marker-end="url(#a)"/>
 
-      <!-- Arrows to layers -->
-      <line x1="312" y1="152" x2="240" y2="152" stroke="#58a6ff" stroke-width="1" marker-end="url(#arrow)"/>
-      <line x1="312" y1="152" x2="312" y2="152" stroke="#58a6ff" stroke-width="1"/>
-      <line x1="460" y1="187" x2="480" y2="187" stroke="#58a6ff" stroke-width="1" marker-end="url(#arrow)"/>
-      <line x1="680" y1="187" x2="700" y2="187" stroke="#58a6ff" stroke-width="1" marker-end="url(#arrow)"/>
+      <!-- failure paths (red, down) -->
+      <line x1="115" y1="150" x2="115" y2="186" stroke="#c54040" stroke-dasharray="3,3" marker-end="url(#ar)"/>
+      <text x="115" y="200" text-anchor="middle" fill="#c54040" font-family="ui-monospace,monospace" font-size="8.5" font-weight="600">SIGABRT</text>
 
-      <!-- Failure paths (red) -->
-      <line x1="140" y1="222" x2="140" y2="258" stroke="#f85149" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow-red)"/>
-      <text x="140" y="274" text-anchor="middle" fill="#f85149" font-family="monospace" font-size="9" font-weight="600">SIGABRT</text>
+      <line x1="325" y1="150" x2="325" y2="186" stroke="#c54040" stroke-dasharray="3,3" marker-end="url(#ar)"/>
+      <text x="325" y="200" text-anchor="middle" fill="#c54040" font-family="ui-monospace,monospace" font-size="8.5" font-weight="600">random crash ×12</text>
 
-      <line x1="360" y1="222" x2="360" y2="258" stroke="#f85149" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow-red)"/>
-      <text x="360" y="274" text-anchor="middle" fill="#f85149" font-family="monospace" font-size="9" font-weight="600">Random Crash</text>
+      <line x1="535" y1="150" x2="535" y2="186" stroke="#c54040" stroke-dasharray="3,3" marker-end="url(#ar)"/>
+      <text x="535" y="200" text-anchor="middle" fill="#c54040" font-family="ui-monospace,monospace" font-size="8.5" font-weight="600">exit(1)</text>
 
-      <line x1="580" y1="222" x2="580" y2="258" stroke="#f85149" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow-red)"/>
-      <text x="580" y="274" text-anchor="middle" fill="#f85149" font-family="monospace" font-size="9" font-weight="600">exit(1)</text>
+      <line x1="755" y1="150" x2="755" y2="186" stroke="#c54040" stroke-dasharray="3,3" marker-end="url(#ar)"/>
+      <text x="755" y="200" text-anchor="middle" fill="#c54040" font-family="ui-monospace,monospace" font-size="8.5" font-weight="600">System.exit(0)</text>
 
-      <line x1="785" y1="222" x2="785" y2="258" stroke="#f85149" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow-red)"/>
-      <text x="785" y="274" text-anchor="middle" fill="#f85149" font-family="monospace" font-size="9" font-weight="600">System.exit(0)</text>
-
-      <!-- LAYER 5: Third-Party -->
-      <rect x="260" y="300" width="400" height="70" rx="8" fill="#161b22" stroke="#bc8cff" stroke-width="1.5"/>
-      <rect x="260" y="300" width="400" height="22" rx="8" fill="#bc8cff" fill-opacity=".1"/>
-      <text x="460" y="316" text-anchor="middle" fill="#bc8cff" font-family="system-ui,sans-serif" font-size="10" font-weight="700">LAYER 5 — THIRD-PARTY SDKs</text>
-      <text x="380" y="340" text-anchor="middle" fill="#8b949e" font-family="monospace" font-size="9">Talsec (libsecurity.so)</text>
-      <text x="380" y="355" text-anchor="middle" fill="#6e7681" font-family="monospace" font-size="9">Runtime App Self-Protection</text>
-      <text x="560" y="340" text-anchor="middle" fill="#8b949e" font-family="monospace" font-size="9">RootBeer (libtoolChecker.so)</text>
-      <text x="560" y="355" text-anchor="middle" fill="#6e7681" font-family="monospace" font-size="9">via Sumsub KYC</text>
-
-      <!-- Arrow to layer 5 -->
-      <path d="M460 222 L460 300" stroke="#58a6ff" stroke-width="1" marker-end="url(#arrow)" fill="none"/>
+      <!-- L5 third-party -->
+      <rect x="230" y="230" width="400" height="50" rx="4" fill="var(--surface)" stroke="#5a5854"/>
+      <text x="240" y="250" fill="#5a5854" font-family="ui-monospace,monospace" font-size="9" font-weight="700">L5 THIRD-PARTY</text>
+      <text x="240" y="264" fill="#5a5854" font-family="ui-monospace,monospace" font-size="8.5">Talsec (libsecurity.so) · RootBeer (libtoolChecker.so via Sumsub KYC)</text>
+      <line x1="430" y1="210" x2="430" y2="230" stroke="#5a5854" marker-end="url(#a)"/>
 
       <!-- BYPASS overlay -->
-      <rect x="40" y="400" width="830" height="90" rx="10" fill="#3fb950" fill-opacity=".06" stroke="#3fb950" stroke-width="1.5" stroke-dasharray="6,4"/>
-      <text x="455" y="425" text-anchor="middle" fill="#3fb950" font-family="system-ui,sans-serif" font-size="12" font-weight="700" letter-spacing="2">FRIDA BYPASS — SINGLE SCRIPT DEFEATS ALL LAYERS</text>
-      <text x="150" y="452" text-anchor="middle" fill="#8b949e" font-family="monospace" font-size="9">replace sub_50f30</text>
-      <text x="150" y="466" text-anchor="middle" fill="#6e7681" font-family="monospace" font-size="8">→ return 0</text>
-      <text x="320" y="452" text-anchor="middle" fill="#8b949e" font-family="monospace" font-size="9">hook rrr()</text>
-      <text x="320" y="466" text-anchor="middle" fill="#6e7681" font-family="monospace" font-size="8">→ "4.13.0"</text>
-      <text x="490" y="452" text-anchor="middle" fill="#8b949e" font-family="monospace" font-size="9">intercept pthread_create</text>
-      <text x="490" y="466" text-anchor="middle" fill="#6e7681" font-family="monospace" font-size="8">→ dummy no-op</text>
-      <text x="660" y="452" text-anchor="middle" fill="#8b949e" font-family="monospace" font-size="9">noop sub_7da20/7d520/67f50</text>
-      <text x="660" y="466" text-anchor="middle" fill="#6e7681" font-family="monospace" font-size="8">→ return void/0</text>
-      <text x="820" y="452" text-anchor="middle" fill="#8b949e" font-family="monospace" font-size="9">System.exit</text>
-      <text x="820" y="466" text-anchor="middle" fill="#6e7681" font-family="monospace" font-size="8">→ no-op</text>
+      <rect x="20" y="310" width="840" height="110" rx="5" fill="none" stroke="#3d9b8f" stroke-dasharray="5,4"/>
+      <text x="440" y="335" text-anchor="middle" fill="#3d9b8f" font-family="ui-monospace,monospace" font-size="10" font-weight="700" letter-spacing=".1em">FRIDA BYPASS — ONE SCRIPT</text>
 
-      <!-- Bypass arrows (green, upward) -->
-      <line x1="150" y1="400" x2="150" y2="295" stroke="#3fb950" stroke-width="1" stroke-dasharray="3,3" marker-end="url(#arrow-green)" opacity=".5"/>
-      <line x1="360" y1="400" x2="360" y2="295" stroke="#3fb950" stroke-width="1" stroke-dasharray="3,3" marker-end="url(#arrow-green)" opacity=".5"/>
-      <line x1="580" y1="400" x2="580" y2="295" stroke="#3fb950" stroke-width="1" stroke-dasharray="3,3" marker-end="url(#arrow-green)" opacity=".5"/>
-      <line x1="785" y1="400" x2="785" y2="295" stroke="#3fb950" stroke-width="1" stroke-dasharray="3,3" marker-end="url(#arrow-green)" opacity=".5"/>
+      <text x="115" y="360" text-anchor="middle" fill="#8a8780" font-family="ui-monospace,monospace" font-size="8.5">sub_50f30</text>
+      <text x="115" y="374" text-anchor="middle" fill="#3d9b8f" font-family="ui-monospace,monospace" font-size="8">→ return 0</text>
+      <line x1="115" y1="310" x2="115" y2="275" stroke="#3d9b8f" stroke-dasharray="3,3" marker-end="url(#ag)" opacity=".5"/>
+
+      <text x="325" y="360" text-anchor="middle" fill="#8a8780" font-family="ui-monospace,monospace" font-size="8.5">rrr()</text>
+      <text x="325" y="374" text-anchor="middle" fill="#3d9b8f" font-family="ui-monospace,monospace" font-size="8">→ "4.13.0"</text>
+      <line x1="325" y1="310" x2="325" y2="275" stroke="#3d9b8f" stroke-dasharray="3,3" marker-end="url(#ag)" opacity=".5"/>
+
+      <text x="535" y="360" text-anchor="middle" fill="#8a8780" font-family="ui-monospace,monospace" font-size="8.5">pthread_create</text>
+      <text x="535" y="374" text-anchor="middle" fill="#3d9b8f" font-family="ui-monospace,monospace" font-size="8">→ dummy thread</text>
+      <line x1="535" y1="310" x2="535" y2="275" stroke="#3d9b8f" stroke-dasharray="3,3" marker-end="url(#ag)" opacity=".5"/>
+
+      <text x="755" y="360" text-anchor="middle" fill="#8a8780" font-family="ui-monospace,monospace" font-size="8.5">System.exit</text>
+      <text x="755" y="374" text-anchor="middle" fill="#3d9b8f" font-family="ui-monospace,monospace" font-size="8">→ no-op</text>
+      <line x1="755" y1="310" x2="755" y2="275" stroke="#3d9b8f" stroke-dasharray="3,3" marker-end="url(#ag)" opacity=".5"/>
+
+      <text x="440" y="405" text-anchor="middle" fill="#5a5854" font-family="ui-monospace,monospace" font-size="8">+ detach dlopen hooks after both libs patched (prevents EGL crash)</text>
     </svg>
   </div>
 </div>
 </section>
+<hr class="sep">
 
-<!-- PROTECTION LAYERS -->
+<!-- LAYERS -->
 <section id="layers">
-<div class="container">
+<div class="wrap">
   <h2>Five Protection Layers</h2>
-  <p>AppProtectt implements a layered kill-chain: each layer independently attempts to detect instrumentation, emulation, or tampering and terminates the app. The layers span native C/C++ code and Java-side logic, backed by third-party SDKs.</p>
 
-  <div class="layer-grid">
-    <!-- Layer 1 -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-icon" style="background:var(--med-bg);color:var(--med)">1</div>
-        <div>
-          <h3>Native Emulator Detection — <code style="color:var(--accent);font-size:.85rem">libfqvsvgwg.so</code></h3>
-          <span class="badge badge-med" style="font-size:.7rem">Bypassed</span>
-        </div>
-      </div>
-      <p>The function <code>doInitV()</code> calls <code>sub_50f30</code> which checks mutable Android system properties to identify emulators: <code>Build.getRadioVersion()</code>, <code>sys.oem_unlock_allowed</code>, <code>ro.product.*</code>, and <code>sys.usb.configfs</code>. On detection, it sends <code>SIGABRT</code> to crash the process immediately.</p>
-      <details>
-        <summary>Why it fails</summary>
-        <p style="margin-top:.5rem">All checked properties are mutable via <code>setprop</code> or Frida hooks. The function itself can be replaced wholesale — <code>Interceptor.replace(base.add(0x50f30), return_0)</code> — because the fingerprint check is a single call site with no integrity verification of its own code.</p>
-      </details>
+  <div class="layer">
+    <div class="layer-num">1</div>
+    <div>
+      <h3>Native Emulator Detection <span class="layer-lib">libfqvsvgwg.so</span></h3>
+      <p><code>doInitV()</code> at <code>0x517b0</code> reads system properties and <code>Build.getRadioVersion()</code> to fingerprint the environment. Emulator match → <code>abort()</code> → <code>SIGABRT</code>. Checks: <code>sys.oem_unlock_allowed</code>, <code>sys.usb.configfs</code>, <code>ro.product.brand/device/fingerprint</code>, radio version against a hardcoded list.</p>
+      <div class="layer-why"><strong>Bypass:</strong> <code>setprop sys.oem_unlock_allowed 1</code> + <code>setprop sys.usb.configfs 1</code>, then <code>Interceptor.replace(base+0x50f30, return_0)</code>. All checked properties are world-writable.</div>
     </div>
+  </div>
 
-    <!-- Layer 2 -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-icon" style="background:var(--med-bg);color:var(--med)">2</div>
-        <div>
-          <h3>Version-Gated Integrity Check — <code style="color:var(--accent);font-size:.85rem">rrr()</code></h3>
-          <span class="badge badge-med" style="font-size:.7rem">Bypassed</span>
-        </div>
-      </div>
-      <p><code>checkManager()</code> invokes the native function <code>rrr()</code> which must return the hardcoded string <code>"4.13.0"</code>. If the return value doesn't match, one of 12 random crash branches is taken — including null-pointer dereference, divide-by-zero, and illegal instruction. This creates the illusion of non-deterministic crashes to impede debugging.</p>
-      <details>
-        <summary>Why it fails</summary>
-        <p style="margin-top:.5rem">The expected value is a static string literal. By hooking <code>rrr()</code> and returning <code>"4.13.0"</code> via JNI's <code>NewStringUTF</code> (vtable index 167), the entire integrity gate is satisfied. The 12 crash branches are never reached.</p>
-      </details>
+  <div class="layer">
+    <div class="layer-num">2</div>
+    <div>
+      <h3>Version-Gated Integrity Check <span class="layer-lib">rrr()</span></h3>
+      <p><code>checkManager()</code> calls native <code>rrr()</code> which must return <code>"4.13.0"</code>. Mismatch triggers <code>Random.nextInt(0,12)</code> selecting among: <code>System.exit(1)</code>, OOM loop, <code>RuntimeException</code>, divide-by-zero, null deref, illegal instruction — 12 crash paths designed to look non-deterministic.</p>
+      <div class="layer-why"><strong>Bypass:</strong> Replace <code>rrr()</code> at <code>0x72680</code> with a NativeCallback that calls <code>JNIEnv→NewStringUTF(env, "4.13.0")</code> via vtable index 167. 19 bytes of function, one hook.</div>
     </div>
+  </div>
 
-    <!-- Layer 3 -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-icon" style="background:var(--med-bg);color:var(--med)">3</div>
-        <div>
-          <h3>Background Detector Threads — <code style="color:var(--accent);font-size:.85rem">libwueszxzj.so</code></h3>
-          <span class="badge badge-med" style="font-size:.7rem">Bypassed</span>
-        </div>
-      </div>
-      <p>During <code>JNI_OnLoad</code>, the library spawns background pthreads that continuously scan for instrumentation artifacts. Three functions form the detection core:</p>
-      <ul style="color:var(--text2);margin:.5rem 0 .5rem 1.5rem;font-size:.9rem">
-        <li><code>sub_7da20</code> — Gum detection (Frida's instrumentation engine)</li>
-        <li><code>sub_7d520</code> — Linker namespace scanning (injected libraries)</li>
-        <li><code>sub_67f50</code> — Signal handler analysis (debugger detection)</li>
-      </ul>
-      <p>All three converge on <code>exit(1)</code> upon detection.</p>
-      <details>
-        <summary>Why it fails</summary>
-        <p style="margin-top:.5rem">The threads are created via standard <code>pthread_create</code>. By hooking <code>pthread_create</code> and checking if the <code>start_routine</code> falls within the <code>libwueszxzj.so</code> address range, we substitute a dummy no-op function. The threads start but do nothing. There is no watchdog to detect that the detector threads have been neutered.</p>
-      </details>
+  <div class="layer">
+    <div class="layer-num">3</div>
+    <div>
+      <h3>Background Detector Threads <span class="layer-lib">libwueszxzj.so</span></h3>
+      <p>Three functions scan for instrumentation artifacts, spawned as pthreads during <code>JNI_OnLoad</code>:</p>
+      <p style="margin:.4rem 0;font-family:var(--mono);font-size:.82rem;color:var(--text3)">
+        <code>sub_7da20</code> Frida Gum &nbsp;·&nbsp; <code>sub_7d520</code> linker/injected libs &nbsp;·&nbsp; <code>sub_67f50</code> signal handlers
+      </p>
+      <p>All three converge on <code>exit(1)</code>. String decoder <code>sub_68980</code> decodes obfuscated paths to scan.</p>
+      <div class="layer-why"><strong>Bypass:</strong> Hook <code>pthread_create</code> before resume. If <code>start_routine</code> falls within <code>libwueszxzj</code> range (<code>base..base+0xef000</code>), swap in a dummy returning NULL. No watchdog detects their absence.</div>
     </div>
+  </div>
 
-    <!-- Layer 4 -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-icon" style="background:var(--low-bg);color:var(--low)">4</div>
-        <div>
-          <h3>Java-Side Detection Reporting — <code style="color:var(--accent);font-size:.85rem">NativeInteractor</code></h3>
-          <span class="badge badge-low" style="font-size:.7rem">Bypassed</span>
-        </div>
-      </div>
-      <p>The Java class <code>ai.protectt.app.security.NativeInteractor</code> exposes detection getters that report findings to a server-side rules engine. When rules match, the app calls <code>System.exit(0)</code>. Additionally, apps with <code>FLAG_DEBUGGABLE</code> set skip native protections entirely — a debug escape hatch left in production.</p>
-      <details>
-        <summary>Why it fails</summary>
-        <p style="margin-top:.5rem">Both <code>System.exit()</code> and <code>Runtime.exit()</code> are trivially hooked in Frida's <code>Java.perform</code> block. The exit calls become no-ops. The <code>FLAG_DEBUGGABLE</code> bypass is a separate finding — it means that any debuggable build skips native checks entirely.</p>
-      </details>
+  <div class="layer">
+    <div class="layer-num">4</div>
+    <div>
+      <h3>Java Rule Engine <span class="layer-lib">NativeInteractor</span></h3>
+      <p>Detection getters (<code>getDetectIsFridaRunning</code>, <code>isMagiskMountPathIdentify</code>, <code>rootOemFromNDK</code>, <code>sessionVerify</code>, etc.) feed results to <code>ReleaseAppProtectRuntime</code>. Server sends rules; on match (e.g. <code>ruleid 1036 && sessionVerify() != "failed"</code>), the coroutine <code>Uy.v.invokeSuspend</code> calls <code>System.exit(0)</code>.</p>
+      <div class="layer-why"><strong>Bypass:</strong> Hook <code>System.exit(int)</code> and <code>Runtime.exit(int)</code> as no-ops in <code>Java.perform</code>. Two lines.</div>
     </div>
+  </div>
 
-    <!-- Layer 5 -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-icon" style="background:var(--purple-bg);color:var(--purple)">5</div>
-        <div>
-          <h3>Third-Party SDKs — <code style="color:var(--accent);font-size:.85rem">Talsec + RootBeer</code></h3>
-          <span class="badge badge-purple" style="font-size:.7rem">Defense in Depth</span>
-        </div>
-      </div>
-      <p>Two additional SDKs provide supplementary detection:</p>
-      <ul style="color:var(--text2);margin:.5rem 0 .5rem 1.5rem;font-size:.9rem">
-        <li><strong>Talsec</strong> (<code>libsecurity.so</code>) — Runtime Application Self-Protection (RASP) with root, hook, and emulator detection</li>
-        <li><strong>RootBeer</strong> (<code>libtoolChecker.so</code>) — Root detection library integrated via Sumsub KYC SDK</li>
-      </ul>
-      <details>
-        <summary>Why it fails</summary>
-        <p style="margin-top:.5rem">Both SDKs ultimately report their findings through the same Java-side termination path (<code>System.exit</code>). Once that path is hooked as a no-op, their detections are silenced. Additionally, both use the same class of indicators (system properties, binary presence, mount analysis) that are individually spoofable.</p>
-      </details>
+  <div class="layer">
+    <div class="layer-num">5</div>
+    <div>
+      <h3>Third-Party SDKs <span class="layer-lib">Talsec + RootBeer</span></h3>
+      <p>Talsec RASP (<code>libsecurity.so</code>, string <code>LIBFRIDAH</code>) and RootBeer (<code>libtoolChecker.so</code>, bundled via Sumsub KYC SDK) provide independent detection. Both ultimately report through the same <code>System.exit</code> termination path — already hooked.</p>
+      <div class="layer-why"><strong>Bypass:</strong> Covered by the System.exit hook. Same kill path, same no-op.</div>
     </div>
   </div>
 </div>
 </section>
+<hr class="sep">
 
 <!-- FINDINGS -->
 <section id="findings">
-<div class="container">
+<div class="wrap">
   <h2>Security Findings</h2>
-  <p>Six findings were identified, ranging from architectural flaws to implementation weaknesses. The overarching theme: every security decision is made and enforced client-side, with no server-side verification.</p>
+  <p>Every security decision is made and enforced client-side. No server-side verification was observed.</p>
 
-  <div style="display:grid;gap:.8rem;margin-top:1.5rem">
-    <!-- F6 High -->
-    <div class="card finding sev-high">
-      <div class="finding-head">
-        <span class="finding-id">F-06</span>
-        <span class="badge badge-high">High</span>
-        <strong>No Attestation or Server-Side Binding</strong>
-      </div>
-      <p style="margin:0">The entire protection stack operates client-side. There is no server-side attestation (Play Integrity, SafetyNet), no challenge–response protocol, and no binding between detection state and session validity. An attacker who defeats the client checks has unrestricted access — the server cannot distinguish a tampered client from a legitimate one.</p>
+  <div class="finding">
+    <div class="finding-row">
+      <span class="finding-id">F-06</span>
+      <span class="sev sev-h">HIGH</span>
+      <p><strong>No attestation or server-side binding.</strong> No Play Integrity, no SafetyNet, no challenge–response. The server accepts API calls from a fully bypassed client without additional verification. Detection state never leaves the device as a cryptographic proof.</p>
     </div>
+  </div>
 
-    <!-- F5 Medium -->
-    <div class="card finding sev-med">
-      <div class="finding-head">
-        <span class="finding-id">F-05</span>
-        <span class="badge badge-med">Medium</span>
-        <strong>All Termination Paths Are Client-Side <code>System.exit</code></strong>
-      </div>
-      <p style="margin:0">Every detection — across all five layers — culminates in a call to <code>System.exit()</code> or <code>Runtime.exit()</code>. These are standard Java methods trivially hookable via any instrumentation framework. A two-line Frida snippet neutralizes every termination path simultaneously.</p>
+  <div class="finding">
+    <div class="finding-row">
+      <span class="finding-id">F-05</span>
+      <span class="sev sev-m">MEDIUM</span>
+      <p><strong>All termination paths are client-side <code>System.exit</code>.</strong> Every detection across all five layers ends in <code>System.exit()</code> or <code>Runtime.exit()</code>. Hooking two Java methods neutralizes every kill path at once. No server-side session invalidation.</p>
     </div>
+  </div>
 
-    <!-- F1 Medium -->
-    <div class="card finding sev-med">
-      <div class="finding-head">
-        <span class="finding-id">F-01</span>
-        <span class="badge badge-med">Medium</span>
-        <strong>Emulator Detection Relies on Mutable System Properties</strong>
-      </div>
-      <p style="margin:0">The native emulator fingerprinting in <code>sub_50f30</code> checks properties like <code>Build.getRadioVersion()</code>, <code>sys.oem_unlock_allowed</code>, and <code>ro.product.*</code> — all modifiable via <code>setprop</code> or Frida interception. No hardware-backed attestation is used.</p>
+  <div class="finding">
+    <div class="finding-row">
+      <span class="finding-id">F-01</span>
+      <span class="sev sev-m">MEDIUM</span>
+      <p><strong>Emulator detection relies on mutable system properties.</strong> <code>doInitV</code> checks <code>sys.oem_unlock_allowed</code>, <code>sys.usb.configfs</code>, <code>Build.getRadioVersion()</code> — all settable via <code>setprop</code> or Frida hooks on a rooted device. No hardware-backed attestation.</p>
     </div>
+  </div>
 
-    <!-- F2 Medium -->
-    <div class="card finding sev-med">
-      <div class="finding-head">
-        <span class="finding-id">F-02</span>
-        <span class="badge badge-med">Medium</span>
-        <strong>Hardcoded Version String as Integrity Gate</strong>
-      </div>
-      <p style="margin:0">The integrity check <code>rrr()</code> validates against the static string <code>"4.13.0"</code>. This value is embedded in the binary and never rotated. Any attacker who discovers it (via static analysis or runtime observation) can satisfy the check permanently.</p>
+  <div class="finding">
+    <div class="finding-row">
+      <span class="finding-id">F-02</span>
+      <span class="sev sev-m">MEDIUM</span>
+      <p><strong>Hardcoded version string as integrity gate.</strong> <code>rrr()</code> validates against the static string <code>"4.13.0"</code>, embedded in the binary and never rotated. One JNI hook satisfies the check permanently.</p>
     </div>
+  </div>
 
-    <!-- F3 Medium -->
-    <div class="card finding sev-med">
-      <div class="finding-head">
-        <span class="finding-id">F-03</span>
-        <span class="badge badge-med">Medium</span>
-        <strong>Detector Threads Defeatable via <code>pthread_create</code> Interception</strong>
-      </div>
-      <p style="margin:0">Background detector threads are spawned via standard <code>pthread_create</code> with no watchdog or heartbeat mechanism. Once intercepted, the main application has no way to verify that its security threads are actually running and scanning.</p>
+  <div class="finding">
+    <div class="finding-row">
+      <span class="finding-id">F-03</span>
+      <span class="sev sev-m">MEDIUM</span>
+      <p><strong>Detector threads defeatable via <code>pthread_create</code> interception.</strong> Background scanners spawned via standard <code>pthread_create</code> with no watchdog or heartbeat. The main process never verifies its security threads are alive.</p>
     </div>
+  </div>
 
-    <!-- F4 Low -->
-    <div class="card finding sev-low">
-      <div class="finding-head">
-        <span class="finding-id">F-04</span>
-        <span class="badge badge-low">Low</span>
-        <strong><code>FLAG_DEBUGGABLE</code> Skips Native Protection</strong>
-      </div>
-      <p style="margin:0">When the application's <code>FLAG_DEBUGGABLE</code> flag is set, native protections are skipped entirely. While this is likely a development convenience, it means a repackaged APK with this flag bypasses the entire native protection stack without any instrumentation.</p>
+  <div class="finding">
+    <div class="finding-row">
+      <span class="finding-id">F-04</span>
+      <span class="sev sev-l">LOW</span>
+      <p><strong><code>FLAG_DEBUGGABLE</code> skips native protection entirely.</strong> The startup path checks <code>ApplicationInfo.flags & 2</code>; if set, <code>strV25()</code> is never called. Requires repackaging (triggers signature checks), hence low severity.</p>
     </div>
   </div>
 </div>
 </section>
+<hr class="sep">
 
-<!-- BYPASS WALKTHROUGH -->
+<!-- BYPASS -->
 <section id="bypass">
-<div class="container">
-  <h2>Bypass Technique — Complete Walkthrough</h2>
-  <p>The bypass uses a single Frida script, launched in spawn-gated mode via Python bindings. Spawn-gating is critical: it ensures hooks are installed before <code>JNI_OnLoad</code> fires the detector threads. The script operates in four phases.</p>
+<div class="wrap">
+  <h2>Bypass Walkthrough</h2>
+  <p>Spawn-gated Frida script. Hooks install before <code>Application.onCreate</code>; native patches land as libraries load; Java hooks catch everything that slips through.</p>
 
-  <!-- Phase 1 -->
-  <h3 style="margin-top:1.5rem;color:var(--accent)">Phase 1 — Block Detector Threads</h3>
-  <p>Hook <code>pthread_create</code> globally. For every new thread, check if the <code>start_routine</code> address falls within the <code>libwueszxzj.so</code> memory range. If it does, replace it with a dummy function that returns immediately.</p>
-
-  <div class="code-block">
-    <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
-<pre><code><span class="cm">// Resolve libwueszxzj.so base from /proc/self/maps</span>
-<span class="kw">function</span> <span class="fn">findWueszxzjBase</span>() {
-    <span class="kw">var</span> lines = <span class="ty">File</span>.<span class="fn">readAllText</span>(<span class="str">"/proc/self/maps"</span>).<span class="fn">split</span>(<span class="str">"\n"</span>);
-    <span class="kw">for</span> (<span class="kw">var</span> i = <span class="num">0</span>; i &lt; lines.<span class="pr">length</span>; i++) {
-        <span class="kw">var</span> l = lines[i];
-        <span class="kw">if</span> (l.<span class="fn">indexOf</span>(<span class="str">"split_config.x86_64.apk"</span>) === -<span class="num">1</span>) <span class="kw">continue</span>;
-        <span class="kw">var</span> p = l.<span class="fn">split</span>(<span class="str">/\s+/</span>);
-        <span class="kw">if</span> (p.<span class="pr">length</span> &lt; <span class="num">6</span>) <span class="kw">continue</span>;
-        <span class="kw">if</span> (p[<span class="num">1</span>].<span class="fn">indexOf</span>(<span class="str">"x"</span>) !== -<span class="num">1</span> &amp;&amp;
-            <span class="fn">parseInt</span>(p[<span class="num">2</span>], <span class="num">16</span>) === <span class="num">0x2db4000</span>)
-            <span class="kw">return</span> <span class="fn">ptr</span>(<span class="str">"0x"</span> + p[<span class="num">0</span>].<span class="fn">split</span>(<span class="str">"-"</span>)[<span class="num">0</span>]);
+  <div class="phase">
+    <div class="phase-title">Phase 1 — Block detector threads</div>
+    <p>Hook <code>pthread_create</code> globally. If <code>start_routine</code> falls in <code>libwueszxzj</code>'s address range, swap it for a dummy returning NULL.</p>
+    <div class="term">
+      <div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><span class="term-title">bypass.js — pthread_create hook</span></div>
+<pre><code><span class="cm">// Resolve module base from /proc/self/maps (APK-embedded .so)</span>
+<span class="kw">function</span> <span class="fn">findBase</span>(offset) {
+    <span class="kw">var</span> lines = <span class="fn">File</span>.readAllText(<span class="str">"/proc/self/maps"</span>).split(<span class="str">"\n"</span>);
+    <span class="kw">for</span> (<span class="kw">var</span> i = <span class="num">0</span>; i &lt; lines.length; i++) {
+        <span class="kw">var</span> p = lines[i].split(<span class="op">/</span>\s+<span class="op">/</span>);
+        <span class="kw">if</span> (p.length &lt; <span class="num">6</span> || p[<span class="num">5</span>].indexOf(<span class="str">"split_config.x86_64.apk"</span>) === -<span class="num">1</span>) <span class="kw">continue</span>;
+        <span class="kw">if</span> (p[<span class="num">1</span>].indexOf(<span class="str">"x"</span>) !== -<span class="num">1</span> &amp;&amp; parseInt(p[<span class="num">2</span>], <span class="num">16</span>) === offset)
+            <span class="kw">return</span> ptr(<span class="str">"0x"</span> + p[<span class="num">0</span>].split(<span class="str">"-"</span>)[<span class="num">0</span>]);
     }
-    <span class="kw">return</span> <span class="kw">null</span>;
+    <span class="kw">return null</span>;
 }
 
-<span class="cm">// Hook pthread_create — replace detector start routines with no-op</span>
-<span class="kw">var</span> _pc = <span class="ty">Module</span>.<span class="fn">findExportByName</span>(<span class="kw">null</span>, <span class="str">"pthread_create"</span>);
-<span class="kw">var</span> _dummyStart = <span class="kw">new</span> <span class="ty">NativeCallback</span>(
-    <span class="kw">function</span>(arg) { <span class="kw">return</span> <span class="ty">NULL</span>; },
-    <span class="str">'pointer'</span>, [<span class="str">'pointer'</span>]
-);
-
-<span class="ty">Interceptor</span>.<span class="fn">attach</span>(_pc, {
-    <span class="fn">onEnter</span>: <span class="kw">function</span>(args) {
-        <span class="kw">var</span> base = <span class="fn">findWueszxzjBase</span>();
-        <span class="kw">if</span> (base) {
-            <span class="kw">var</span> off = args[<span class="num">2</span>].<span class="fn">sub</span>(base);
-            <span class="cm">// If start_routine is within the library's code range</span>
-            <span class="kw">if</span> (off.<span class="fn">compare</span>(<span class="fn">ptr</span>(<span class="num">0</span>)) >= <span class="num">0</span> &amp;&amp;
-                off.<span class="fn">compare</span>(<span class="fn">ptr</span>(<span class="num">0xef000</span>)) &lt; <span class="num">0</span>) {
-                args[<span class="num">2</span>] = _dummyStart; <span class="cm">// ← neutered</span>
-            }
-        }
+<span class="kw">var</span> dummy = <span class="kw">new</span> NativeCallback(<span class="kw">function</span>() { <span class="kw">return</span> NULL; }, <span class="str">'pointer'</span>, [<span class="str">'pointer'</span>]);
+Interceptor.attach(Module.findExportByName(<span class="kw">null</span>, <span class="str">"pthread_create"</span>), {
+    onEnter: <span class="kw">function</span>(args) {
+        <span class="kw">var</span> base = findBase(<span class="num">0x2db4000</span>);
+        <span class="kw">if</span> (base &amp;&amp; args[<span class="num">2</span>].sub(base).compare(ptr(<span class="num">0</span>)) >= <span class="num">0</span>
+                 &amp;&amp; args[<span class="num">2</span>].sub(base).compare(ptr(<span class="num">0xef000</span>)) &lt; <span class="num">0</span>)
+            args[<span class="num">2</span>] = dummy; <span class="cm">// neutered</span>
     }
 });</code></pre>
+    </div>
   </div>
 
-  <!-- Phase 2 -->
-  <h3 style="color:var(--accent)">Phase 2 — Patch Native Libraries on Load</h3>
-  <p>Hook <code>android_dlopen_ext</code> and <code>dlopen</code>. When each target library loads, calculate its base address from <code>/proc/self/maps</code> and apply patches in the <code>onLeave</code> callback — the library is now mapped and relocations are resolved.</p>
+  <div class="phase">
+    <div class="phase-title">Phase 2 — Patch native libs on load</div>
+    <p>Hook <code>android_dlopen_ext</code> + <code>dlopen</code>. In <code>onLeave</code>, patch the target functions. Detach hooks once both libs are done — stale dlopen hooks crash EGL.</p>
+    <div class="term">
+      <div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><span class="term-title">bypass.js — dlopen + native patches</span></div>
+<pre><code><span class="kw">var</span> ver = Memory.allocUtf8String(<span class="str">"4.13.0"</span>);
 
-  <div class="code-block">
-    <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
-<pre><code><span class="kw">var</span> versionStr = <span class="ty">Memory</span>.<span class="fn">allocUtf8String</span>(<span class="str">"4.13.0"</span>);
+<span class="cm">// On libfqvsvgwg.so load:</span>
+Interceptor.replace(base.add(<span class="num">0x50f30</span>),               <span class="cm">// emulator fingerprint</span>
+    <span class="kw">new</span> NativeCallback(() => <span class="num">0</span>, <span class="str">'int'</span>, []));
 
-[<span class="str">"android_dlopen_ext"</span>, <span class="str">"dlopen"</span>].<span class="fn">forEach</span>(<span class="kw">function</span>(sym) {
-    <span class="kw">var</span> a = <span class="ty">Module</span>.<span class="fn">findExportByName</span>(<span class="kw">null</span>, sym);
-    <span class="ty">Interceptor</span>.<span class="fn">attach</span>(a, {
-        <span class="fn">onEnter</span>: <span class="kw">function</span>(args) {
-            <span class="kw">this</span>.<span class="pr">path</span> = args[<span class="num">0</span>].<span class="fn">readCString</span>();
-        },
-        <span class="fn">onLeave</span>: <span class="kw">function</span>(ret) {
-            <span class="kw">if</span> (<span class="kw">this</span>.<span class="pr">path</span>.<span class="fn">indexOf</span>(<span class="str">"fqvsvgwg"</span>) !== -<span class="num">1</span>) {
-                <span class="cm">// Layer 1: replace emulator fingerprint check</span>
-                <span class="kw">var</span> base = <span class="fn">findExecBase</span>(<span class="num">0xa5c000</span>);
-                <span class="ty">Interceptor</span>.<span class="fn">replace</span>(base.<span class="fn">add</span>(<span class="num">0x50f30</span>),
-                    <span class="kw">new</span> <span class="ty">NativeCallback</span>(
-                        <span class="kw">function</span>() { <span class="kw">return</span> <span class="num">0</span>; },
-                        <span class="str">'int'</span>, []
-                    )
-                );
-            }
-            <span class="kw">if</span> (<span class="kw">this</span>.<span class="pr">path</span>.<span class="fn">indexOf</span>(<span class="str">"wueszxzj"</span>) !== -<span class="num">1</span>) {
-                <span class="kw">var</span> base = <span class="fn">findExecBase</span>(<span class="num">0x2db4000</span>);
+<span class="cm">// On libwueszxzj.so load:</span>
+Interceptor.replace(base.add(<span class="num">0x72680</span>),               <span class="cm">// rrr() → "4.13.0"</span>
+    <span class="kw">new</span> NativeCallback((env, thiz) => {
+        <span class="kw">var</span> vt = env.readPointer();
+        <span class="kw">var</span> fn = <span class="kw">new</span> NativeFunction(
+            vt.add(<span class="num">167</span> * Process.pointerSize).readPointer(),
+            <span class="str">'pointer'</span>, [<span class="str">'pointer'</span>, <span class="str">'pointer'</span>]);
+        <span class="kw">return</span> fn(env, ver);
+    }, <span class="str">'pointer'</span>, [<span class="str">'pointer'</span>, <span class="str">'pointer'</span>]));
 
-                <span class="cm">// Layer 2: hook rrr() → return "4.13.0"</span>
-                <span class="ty">Interceptor</span>.<span class="fn">replace</span>(base.<span class="fn">add</span>(<span class="num">0x72680</span>),
-                    <span class="kw">new</span> <span class="ty">NativeCallback</span>(<span class="kw">function</span>(env, thiz) {
-                        <span class="kw">var</span> vt = env.<span class="fn">readPointer</span>();
-                        <span class="kw">var</span> NewStringUTF = <span class="kw">new</span> <span class="ty">NativeFunction</span>(
-                            vt.<span class="fn">add</span>(<span class="num">167</span> * <span class="ty">Process</span>.<span class="pr">pointerSize</span>).<span class="fn">readPointer</span>(),
-                            <span class="str">'pointer'</span>, [<span class="str">'pointer'</span>, <span class="str">'pointer'</span>]
-                        );
-                        <span class="kw">return</span> <span class="fn">NewStringUTF</span>(env, versionStr);
-                    }, <span class="str">'pointer'</span>, [<span class="str">'pointer'</span>, <span class="str">'pointer'</span>])
-                );
+<span class="kw">var</span> noop = <span class="kw">new</span> NativeCallback(() => {}, <span class="str">'void'</span>, []);
+Interceptor.replace(base.add(<span class="num">0x7da20</span>), noop);        <span class="cm">// Gum detector</span>
+Interceptor.replace(base.add(<span class="num">0x7d520</span>), noop);        <span class="cm">// linker detector</span>
+Interceptor.replace(base.add(<span class="num">0x67f50</span>),               <span class="cm">// signal detector</span>
+    <span class="kw">new</span> NativeCallback(() => <span class="num">0</span>, <span class="str">'uint64'</span>, []));</code></pre>
+    </div>
+  </div>
 
-                <span class="cm">// Layer 3: no-op all three detector functions</span>
-                <span class="kw">var</span> noop = <span class="kw">new</span> <span class="ty">NativeCallback</span>(
-                    <span class="kw">function</span>() {}, <span class="str">'void'</span>, []
-                );
-                <span class="ty">Interceptor</span>.<span class="fn">replace</span>(base.<span class="fn">add</span>(<span class="num">0x7da20</span>), noop);
-                <span class="ty">Interceptor</span>.<span class="fn">replace</span>(base.<span class="fn">add</span>(<span class="num">0x7d520</span>), noop);
-                <span class="ty">Interceptor</span>.<span class="fn">replace</span>(base.<span class="fn">add</span>(<span class="num">0x67f50</span>),
-                    <span class="kw">new</span> <span class="ty">NativeCallback</span>(
-                        <span class="kw">function</span>() { <span class="kw">return</span> <span class="num">0</span>; },
-                        <span class="str">'uint64'</span>, []
-                    )
-                );
-            }
-        }
-    });
+  <div class="phase">
+    <div class="phase-title">Phase 3 — Block Java termination</div>
+    <p>After resume, hook <code>System.exit</code> and <code>Runtime.exit</code> as no-ops. Catches all detection that reaches the Java layer.</p>
+    <div class="term">
+      <div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><span class="term-title">bypass.js — Java.perform</span></div>
+<pre><code>Java.perform(<span class="kw">function</span>() {
+    Java.use(<span class="str">"java.lang.System"</span>).exit.implementation = <span class="kw">function</span>(code) {};
+    Java.use(<span class="str">"java.lang.Runtime"</span>).exit.implementation = <span class="kw">function</span>(code) {};
 });</code></pre>
+    </div>
   </div>
 
-  <!-- Phase 3 -->
-  <h3 style="color:var(--accent)">Phase 3 — Neutralize Java Termination</h3>
-  <p>The final safety net: hook both <code>System.exit()</code> and <code>Runtime.exit()</code> as no-ops. This catches any detection that slips through the native patches.</p>
-
-  <div class="code-block">
-    <div class="code-header"><span class="code-lang">JavaScript</span><button class="code-copy" onclick="copyCode(this)">Copy</button></div>
-<pre><code><span class="cm">// Block all termination paths — the universal fallback</span>
-<span class="ty">Java</span>.<span class="fn">perform</span>(<span class="kw">function</span>() {
-    <span class="ty">Java</span>.<span class="fn">use</span>(<span class="str">"java.lang.System"</span>)
-        .<span class="pr">exit</span>.<span class="pr">implementation</span> = <span class="kw">function</span>(code) {
-            <span class="cm">// Swallowed. The app continues.</span>
-        };
-    <span class="ty">Java</span>.<span class="fn">use</span>(<span class="str">"java.lang.Runtime"</span>)
-        .<span class="pr">exit</span>.<span class="pr">implementation</span> = <span class="kw">function</span>(code) {
-            <span class="cm">// Swallowed. The app continues.</span>
-        };
-});</code></pre>
-  </div>
-
-  <!-- Phase 4 -->
-  <h3 style="color:var(--accent)">Phase 4 — Operational Details</h3>
-  <div class="card" style="margin-top:.5rem">
-    <p><strong>Spawn-gating</strong> is essential. The script must be injected at process creation, before <code>JNI_OnLoad</code> fires. Using Frida 16.7.19 (not 17.x — Java bridge is broken in later versions), the Python launcher spawns the target process in suspended state, injects the script, then resumes.</p>
-    <p><strong>Hook detachment</strong> — After both native libraries are patched, <code>dlopen</code>/<code>android_dlopen_ext</code> hooks are detached to prevent an EGL crash triggered by hooking graphics library loads.</p>
-    <p><strong>System properties</strong> are set via <code>adb shell setprop</code> before launch: <code>sys.oem_unlock_allowed=0</code> and <code>sys.usb.configfs=</code> (empty) to pass the simplest emulator checks before the script's native patches take effect.</p>
+  <div class="phase">
+    <div class="phase-title">Operational notes</div>
+    <p style="font-size:.85rem;color:var(--text3)"><strong style="color:var(--text2)">Frida 16.7.19 required</strong> — 17.x broke the Java bridge. <strong style="color:var(--text2)">Spawn gating essential</strong> — native hooks must land before <code>JNI_OnLoad</code>. <strong style="color:var(--text2)"><code>Memory.patchCode</code> fails</strong> on file-backed APK mappings — only <code>Interceptor.replace</code> works. <strong style="color:var(--text2)"><code>Process.enumerateModules()</code></strong> doesn't list APK-embedded .so files — parse <code>/proc/self/maps</code> instead.</p>
   </div>
 </div>
 </section>
+<hr class="sep">
 
-<!-- KEY ADDRESSES -->
-<section id="addresses">
-<div class="container">
-  <h2>Key Addresses &amp; Symbols</h2>
-  <p>Critical offsets within the obfuscated native libraries. All addresses are relative to the executable segment base of each library.</p>
-
+<!-- ADDRESSES -->
+<section id="addrs">
+<div class="wrap">
+  <h2>Key Addresses</h2>
+  <p>All offsets relative to executable segment base. ELF <code>p_vaddr = 0</code> → base = mapping start in <code>/proc/self/maps</code>.</p>
   <div style="overflow-x:auto">
-    <table class="addr-table">
-      <thead>
-        <tr>
-          <th>Library</th>
-          <th>Offset</th>
-          <th>Symbol / Function</th>
-          <th>Purpose</th>
-          <th>Bypass Action</th>
-        </tr>
-      </thead>
+    <table class="addr">
+      <thead><tr><th>Library</th><th>Offset</th><th>Function</th><th>Purpose</th><th>Action</th></tr></thead>
       <tbody>
-        <tr>
-          <td style="color:var(--accent)">libfqvsvgwg.so</td>
-          <td>0x50f30</td>
-          <td>sub_50f30</td>
-          <td>Emulator fingerprint check</td>
-          <td style="color:var(--green)">Replace → return 0</td>
-        </tr>
-        <tr>
-          <td style="color:var(--accent)">libwueszxzj.so</td>
-          <td>0x72680</td>
-          <td>rrr() (JNI native)</td>
-          <td>Version integrity gate</td>
-          <td style="color:var(--green)">Replace → return "4.13.0"</td>
-        </tr>
-        <tr>
-          <td style="color:var(--accent)">libwueszxzj.so</td>
-          <td>0x7da20</td>
-          <td>sub_7da20</td>
-          <td>Gum / Frida detection</td>
-          <td style="color:var(--green)">Replace → no-op</td>
-        </tr>
-        <tr>
-          <td style="color:var(--accent)">libwueszxzj.so</td>
-          <td>0x7d520</td>
-          <td>sub_7d520</td>
-          <td>Linker namespace scan</td>
-          <td style="color:var(--green)">Replace → no-op</td>
-        </tr>
-        <tr>
-          <td style="color:var(--accent)">libwueszxzj.so</td>
-          <td>0x67f50</td>
-          <td>sub_67f50</td>
-          <td>Signal handler analysis</td>
-          <td style="color:var(--green)">Replace → return 0</td>
-        </tr>
-        <tr>
-          <td style="color:var(--text2)">libc.so</td>
-          <td>export</td>
-          <td>pthread_create</td>
-          <td>Thread creation</td>
-          <td style="color:var(--green)">Intercept → dummy start</td>
-        </tr>
-        <tr>
-          <td style="color:var(--text2)">libdl.so</td>
-          <td>export</td>
-          <td>android_dlopen_ext</td>
-          <td>Library loading</td>
-          <td style="color:var(--green)">Intercept → patch on load</td>
-        </tr>
-        <tr>
-          <td style="color:var(--purple)">libsecurity.so</td>
-          <td>—</td>
-          <td>Talsec RASP</td>
-          <td>Third-party root/hook detection</td>
-          <td style="color:var(--green)">Silenced via exit hook</td>
-        </tr>
-        <tr>
-          <td style="color:var(--purple)">libtoolChecker.so</td>
-          <td>—</td>
-          <td>RootBeer</td>
-          <td>Root detection (Sumsub KYC)</td>
-          <td style="color:var(--green)">Silenced via exit hook</td>
-        </tr>
+        <tr><td class="lib">libfqvsvgwg.so</td><td>0x53e10</td><td>doInitV (JNI entry)</td><td>jmp → 0x517b0</td><td></td></tr>
+        <tr><td class="lib">libfqvsvgwg.so</td><td>0x50f30</td><td>sub_50f30</td><td>emulator fingerprint</td><td class="act">replace → return 0</td></tr>
+        <tr><td class="lib">libfqvsvgwg.so</td><td>0x506d0</td><td>sub_506d0</td><td>sys.oem_unlock reader</td><td></td></tr>
+        <tr><td class="lib">libwueszxzj.so</td><td>0x72680</td><td>rrr()</td><td>version integrity gate</td><td class="act">replace → "4.13.0"</td></tr>
+        <tr><td class="lib">libwueszxzj.so</td><td>0x75600</td><td>thread entry</td><td>detector thread start</td><td class="act">blocked via pthread_create</td></tr>
+        <tr><td class="lib">libwueszxzj.so</td><td>0x7da20</td><td>sub_7da20</td><td>Frida Gum detector</td><td class="act">replace → no-op</td></tr>
+        <tr><td class="lib">libwueszxzj.so</td><td>0x7d520</td><td>sub_7d520</td><td>linker detector</td><td class="act">replace → no-op</td></tr>
+        <tr><td class="lib">libwueszxzj.so</td><td>0x67f50</td><td>sub_67f50</td><td>signal/integrity</td><td class="act">replace → return 0</td></tr>
+        <tr><td class="lib">libwueszxzj.so</td><td>0xecad0</td><td>PLT exit</td><td>exit(1) target</td><td></td></tr>
+        <tr><td>libsecurity.so</td><td>—</td><td>Talsec RASP</td><td>root/hook detection</td><td class="act">silenced via exit hook</td></tr>
+        <tr><td>libtoolChecker.so</td><td>—</td><td>RootBeer</td><td>root detection (Sumsub)</td><td class="act">silenced via exit hook</td></tr>
       </tbody>
     </table>
   </div>
-
-  <div class="card" style="margin-top:1rem">
-    <h3 style="color:var(--text2);font-size:.85rem;text-transform:uppercase;letter-spacing:.04em">JNI VTable Reference</h3>
-    <p><code>NewStringUTF</code> is at vtable index <strong>167</strong> (<code>env→readPointer().add(167 * Process.pointerSize)</code>). This is used to construct the <code>"4.13.0"</code> return value from the hooked <code>rrr()</code> function without calling any Java methods from native context.</p>
-  </div>
 </div>
 </section>
+<hr class="sep">
 
 <!-- TOOLS -->
 <section id="tools">
-<div class="container">
-  <h2>Tools &amp; Techniques</h2>
-  <p>The research used a focused toolkit — no custom exploits or zero-days required. Every tool listed is publicly available.</p>
-
-  <div class="tool-grid" style="margin-top:1.2rem">
-    <div class="card tool-card">
-      <div class="tool-icon">🔧</div>
-      <div>
-        <div class="tool-name">Frida 16.7.19</div>
-        <div class="tool-desc">Dynamic binary instrumentation framework. Used for spawn-gated injection, native function hooking (<code>Interceptor.replace</code> / <code>.attach</code>), Java method overriding (<code>Java.perform</code>), and memory scanning. Version 16.7.19 specifically — the Java bridge is broken in 17.x.</div>
-      </div>
+<div class="wrap">
+  <h2>Tools</h2>
+  <div class="tool-list">
+    <div class="tool-item">
+      <div class="tool-name">Frida<span class="tool-ver">16.7.19</span></div>
+      <div class="tool-desc">Dynamic instrumentation. Spawn-gated injection, <code>Interceptor.replace</code> for native, <code>Java.perform</code> for Java. Not 17.x — Java bridge is broken.</div>
     </div>
-    <div class="card tool-card">
-      <div class="tool-icon">📖</div>
-      <div>
-        <div class="tool-name">jadx</div>
-        <div class="tool-desc">Java/DEX decompiler. Used to recover the Java-side protection logic: <code>NativeInteractor</code> class, detection getter methods, server reporting flow, and the <code>FLAG_DEBUGGABLE</code> escape hatch. Essential for understanding the Java↔native bridge.</div>
-      </div>
+    <div class="tool-item">
+      <div class="tool-name">jadx</div>
+      <div class="tool-desc">Java/DEX decompiler. Recovered NativeInteractor, detection getters, FLAG_DEBUGGABLE escape, server rule flow.</div>
     </div>
-    <div class="card tool-card">
-      <div class="tool-icon">🔬</div>
-      <div>
-        <div class="tool-name">Ghidra</div>
-        <div class="tool-desc">NSA's reverse engineering framework. Used for static analysis of the obfuscated native libraries — identifying <code>sub_50f30</code> (fingerprint check), <code>rrr()</code> (integrity gate), and the three detector functions. Cross-referenced with dynamic analysis to validate control flow.</div>
-      </div>
+    <div class="tool-item">
+      <div class="tool-name">Ghidra</div>
+      <div class="tool-desc">Native .so analysis. Identified sub_50f30, rrr(), detector functions, PLT stubs, JNI_OnLoad thread creation.</div>
     </div>
-    <div class="card tool-card">
-      <div class="tool-icon">📱</div>
-      <div>
-        <div class="tool-name">Android Emulator</div>
-        <div class="tool-desc">Android 13 / API 33, x86_64, rooted. The target environment for all testing. The emulator itself is what AppProtectt tries to detect — making it both the analysis platform and the adversarial condition.</div>
-      </div>
+    <div class="tool-item">
+      <div class="tool-name">Android Emulator<span class="tool-ver">API 33 x86_64</span></div>
+      <div class="tool-desc">Rooted test environment. The emulator is both the analysis platform and the adversarial condition AppProtectt tries to detect.</div>
     </div>
-    <div class="card tool-card">
-      <div class="tool-icon">⚡</div>
-      <div>
-        <div class="tool-name">adb</div>
-        <div class="tool-desc">Android Debug Bridge. Used for system property manipulation (<code>setprop</code>), app installation, log monitoring (<code>logcat</code>), and process management. The initial emulator evasion starts here before Frida takes over.</div>
-      </div>
+    <div class="tool-item">
+      <div class="tool-name">adb</div>
+      <div class="tool-desc">System property manipulation (<code>setprop</code>), app installation, process management. Initial evasion starts here.</div>
     </div>
-    <div class="card tool-card">
-      <div class="tool-icon">🐍</div>
-      <div>
-        <div class="tool-name">Python frida bindings</div>
-        <div class="tool-desc">Python wrapper for Frida's core API. Used to build the spawn-gated launcher: <code>frida.get_usb_device().spawn()</code> → inject script → <code>resume()</code>. Provides reliable process lifecycle control that the CLI lacks for complex injection sequences.</div>
-      </div>
+    <div class="tool-item">
+      <div class="tool-name">Python frida bindings</div>
+      <div class="tool-desc">Spawn-gated launcher: <code>spawn()</code> → inject → <code>resume()</code>. Reliable lifecycle control for complex injection sequences.</div>
     </div>
   </div>
 </div>
 </section>
 
-<!-- IMPLICATIONS -->
-<section id="implications">
-<div class="container">
-  <h2>Security Implications</h2>
-
-  <div class="card" style="border-left:3px solid var(--high)">
-    <h3>For Fintech Apps Using AppProtectt</h3>
-    <p>Applications relying solely on AppProtectt for anti-tamper protection are vulnerable to complete bypass with a single script. This enables:</p>
-    <ul style="color:var(--text2);margin:.5rem 0 0 1.5rem;font-size:.9rem;line-height:2">
-      <li>Runtime manipulation of financial transactions</li>
-      <li>Credential harvesting via method hooking</li>
-      <li>Business logic bypass (e.g., skipping KYC, manipulating balances)</li>
-      <li>Automated fraud at scale via instrumented apps</li>
-    </ul>
-  </div>
-
-  <div class="card" style="margin-top:1rem;border-left:3px solid var(--accent)">
-    <h3>Recommendations</h3>
-    <ul style="color:var(--text2);margin:.5rem 0 0 1.5rem;font-size:.9rem;line-height:2">
-      <li><strong>Server-side attestation</strong> — Integrate Play Integrity API or equivalent; validate device state server-side before granting session tokens</li>
-      <li><strong>Challenge–response protocols</strong> — Replace static version strings with server-issued nonces; bind detection state to cryptographic proofs</li>
-      <li><strong>Watchdog mechanisms</strong> — Detector threads should heartbeat to a monitor; absence of heartbeat = detection</li>
-      <li><strong>Code diversity</strong> — Rotate function offsets, obfuscation keys, and detection logic per release to break static bypass scripts</li>
-      <li><strong>Terminate via native signal</strong> — Use <code>SIGKILL</code> from native code instead of <code>System.exit()</code>; it cannot be intercepted from Java</li>
-    </ul>
-  </div>
-</div>
-</section>
-
-<!-- FOOTER -->
 <footer>
-<div class="container">
-  <p style="margin-bottom:.3rem">Research by <strong style="color:var(--text)">okskaok3-hub</strong> · 2026</p>
-  <p style="margin:0;font-size:.75rem">Responsible disclosure applies. This research is for educational and authorized security testing purposes only.</p>
+<div class="wrap">
+  <p>research by okskaok3-hub · 2026 · responsible disclosure · educational purposes only</p>
 </div>
 </footer>
 
-<!-- MINIMAL JS -->
 <script>
-// Scroll progress bar
 (function(){
-  var bar=document.getElementById('progress');
+  var links=document.querySelectorAll('.nav a[href^="#"]'),secs=[];
+  links.forEach(function(a){var el=document.getElementById(a.getAttribute('href').slice(1));if(el)secs.push({el:el,a:a})});
   window.addEventListener('scroll',function(){
-    var h=document.documentElement,b=document.body;
-    var st=h.scrollTop||b.scrollTop;
-    var sh=(h.scrollHeight||b.scrollHeight)-h.clientHeight;
-    bar.style.width=(st/sh*100)+'%';
+    var st=window.scrollY+70,cur=null;
+    secs.forEach(function(s){if(s.el.offsetTop<=st)cur=s});
+    links.forEach(function(a){a.classList.remove('active')});
+    if(cur)cur.a.classList.add('active');
   },{passive:true});
 })();
-
-// Active nav link
-(function(){
-  var links=document.querySelectorAll('.nav a[href^="#"]');
-  var sections=[];
-  links.forEach(function(a){
-    var id=a.getAttribute('href').slice(1);
-    var el=document.getElementById(id);
-    if(el) sections.push({el:el,link:a});
-  });
-  function update(){
-    var st=window.scrollY+80;
-    var current=null;
-    sections.forEach(function(s){if(s.el.offsetTop<=st) current=s;});
-    links.forEach(function(a){a.classList.remove('active')});
-    if(current) current.link.classList.add('active');
-  }
-  window.addEventListener('scroll',update,{passive:true});
-  update();
-})();
-
-// Copy code
-function copyCode(btn){
-  var pre=btn.closest('.code-block').querySelector('pre');
-  var text=pre.textContent;
-  if(navigator.clipboard){
-    navigator.clipboard.writeText(text).then(function(){
-      btn.textContent='Copied!';
-      setTimeout(function(){btn.textContent='Copy'},1500);
-    });
-  }
-}
 </script>
 </body>
 </html>
