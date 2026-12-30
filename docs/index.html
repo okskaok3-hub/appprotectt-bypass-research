@@ -145,7 +145,6 @@ footer{border-top:1px solid var(--border);padding:2rem 0;text-align:center;font-
   <a href="#vendor">vendor</a>
   <a href="#arch">architecture</a>
   <a href="#layers">layers</a>
-  <a href="#findings">findings</a>
   <a href="#bypass">bypass</a>
   <a href="#addrs">addresses</a>
   <a href="#tools">tools</a>
@@ -358,63 +357,6 @@ footer{border-top:1px solid var(--border);padding:2rem 0;text-align:center;font-
       <h3>Third-Party SDKs <span class="layer-lib">Talsec + RootBeer</span></h3>
       <p>Talsec RASP (<code>libsecurity.so</code>, string <code>LIBFRIDAH</code>) and RootBeer (<code>libtoolChecker.so</code>, bundled via Sumsub KYC SDK) provide independent detection. Both ultimately report through the same <code>System.exit</code> termination path — already hooked.</p>
       <div class="layer-why"><strong>Bypass:</strong> Covered by the System.exit hook. Same kill path, same no-op.</div>
-    </div>
-  </div>
-</div>
-</section>
-<hr class="sep">
-
-<!-- FINDINGS -->
-<section id="findings">
-<div class="wrap">
-  <h2>Security Findings</h2>
-  <p>Every security decision is made and enforced client-side. No server-side verification was observed.</p>
-
-  <div class="finding">
-    <div class="finding-row">
-      <span class="finding-id">F-06</span>
-      <span class="sev sev-h">HIGH</span>
-      <p><strong>No attestation or server-side binding.</strong> No Play Integrity, no SafetyNet, no challenge–response. The server accepts API calls from a fully bypassed client without additional verification. Detection state never leaves the device as a cryptographic proof.</p>
-    </div>
-  </div>
-
-  <div class="finding">
-    <div class="finding-row">
-      <span class="finding-id">F-05</span>
-      <span class="sev sev-m">MEDIUM</span>
-      <p><strong>All termination paths are client-side <code>System.exit</code>.</strong> Every detection across all five layers ends in <code>System.exit()</code> or <code>Runtime.exit()</code>. Hooking two Java methods neutralizes every kill path at once. No server-side session invalidation.</p>
-    </div>
-  </div>
-
-  <div class="finding">
-    <div class="finding-row">
-      <span class="finding-id">F-01</span>
-      <span class="sev sev-m">MEDIUM</span>
-      <p><strong>Emulator detection relies on mutable system properties.</strong> <code>doInitV</code> checks <code>sys.oem_unlock_allowed</code>, <code>sys.usb.configfs</code>, <code>Build.getRadioVersion()</code> — all settable via <code>setprop</code> or Frida hooks on a rooted device. No hardware-backed attestation.</p>
-    </div>
-  </div>
-
-  <div class="finding">
-    <div class="finding-row">
-      <span class="finding-id">F-02</span>
-      <span class="sev sev-m">MEDIUM</span>
-      <p><strong>Hardcoded version string as integrity gate.</strong> <code>rrr()</code> validates against the static string <code>"4.13.0"</code>, embedded in the binary and never rotated. One JNI hook satisfies the check permanently.</p>
-    </div>
-  </div>
-
-  <div class="finding">
-    <div class="finding-row">
-      <span class="finding-id">F-03</span>
-      <span class="sev sev-m">MEDIUM</span>
-      <p><strong>Detector threads defeatable via <code>pthread_create</code> interception.</strong> Background scanners spawned via standard <code>pthread_create</code> with no watchdog or heartbeat. The main process never verifies its security threads are alive.</p>
-    </div>
-  </div>
-
-  <div class="finding">
-    <div class="finding-row">
-      <span class="finding-id">F-04</span>
-      <span class="sev sev-l">LOW</span>
-      <p><strong><code>FLAG_DEBUGGABLE</code> skips native protection entirely.</strong> The startup path checks <code>ApplicationInfo.flags & 2</code>; if set, <code>strV25()</code> is never called. Requires repackaging (triggers signature checks), hence low severity.</p>
     </div>
   </div>
 </div>

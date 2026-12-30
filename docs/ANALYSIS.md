@@ -63,50 +63,7 @@ and stays alive indefinitely.
 
 ---
 
-## 3. Security Findings
-
-### Finding 1 — Emulator Detection Relies on Mutable System Properties
-**Risk: Medium** — The core emulator gate (`doInitV`) checks world-writable
-system properties (`sys.oem_unlock_allowed`, `sys.usb.configfs`) that any root
-shell can set via `setprop`. Combined with a single native function
-(`sub_50f30`) for product fingerprint validation, the entire startup abort is
-defeatable with two `setprop` commands and one function replacement.
-
-### Finding 2 — Hardcoded Version String as Integrity Gate
-**Risk: Medium** — `checkManager()` compares native `rrr()` output against the
-literal string `"4.13.0"`. An attacker who hooks `rrr()` to return this string
-(19 bytes of JNI) bypasses the integrity check entirely. The randomized crash
-switch adds no security: all 12 branches are client-side and unreachable once
-the string matches.
-
-### Finding 3 — Detector Threads Defeatable via `pthread_create` Interception
-**Risk: Medium** — The three detector functions in `libwueszxzj.so` run in
-threads spawned during `JNI_OnLoad`. Hooking `pthread_create` and checking
-whether `start_routine` falls within the library's address range blocks all
-detector threads before they execute. The detectors have no watchdog or
-heartbeat to detect their own absence.
-
-### Finding 4 — `FLAG_DEBUGGABLE` Skips Native Protection Entirely
-**Risk: Low** (requires repackaging, which triggers signature checks) — The
-Java startup path checks `ApplicationInfo.flags & FLAG_DEBUGGABLE`; if set,
-`strV25()` (the `doInitV` caller) is never invoked, skipping the entire native
-protection layer.
-
-### Finding 5 — All Termination Paths Are Client-Side `System.exit`
-**Risk: Medium** — Every enforcement action (detector threads, rule engine,
-integrity check) ultimately calls `System.exit()` or `Runtime.exit()`. Hooking
-these two Java methods as no-ops neutralizes all kill paths. No server-side
-session invalidation or token revocation was observed.
-
-### Finding 6 — No Attestation or Server-Side Binding
-**Risk: High** — AppProtectt's checks are purely client-side. No Play Integrity
-/ SafetyNet attestation token is sent to the server. No device binding or
-challenge-response was observed during startup. The server accepts API calls
-from a bypassed client without additional verification.
-
----
-
-## 4. Protection Architecture
+## 3. Protection Architecture
 
 ```mermaid
 flowchart TD
@@ -131,9 +88,9 @@ flowchart TD
 
 ---
 
-## 5. Java Layer Details
+## 4. Java Layer Details
 
-### 5.1 Startup Chain
+### 4.1 Startup Chain
 
 `App.onCreate` → Hilt initializers →
 `AppProtectInitializer.create(Context)` →
@@ -144,7 +101,7 @@ flowchart TD
    to build client metadata (package name, channel, license key).
 3. SDK initializer receives build timestamp, variant, and version code.
 
-### 5.2 Debuggable Branch
+### 4.2 Debuggable Branch
 
 In the SDK's gate method:
 
@@ -159,7 +116,7 @@ if ((app.getApplicationInfo().flags & 2) != 0) {   // FLAG_DEBUGGABLE
 A repackaged `android:debuggable="true"` app skips `strV25()` entirely, though
 signature/integrity checks elsewhere would need separate bypass.
 
-### 5.3 `NativeInteractor` — Static Init & `checkManager`
+### 4.3 `NativeInteractor` — Static Init & `checkManager`
 
 ```java
 // klo.yui.bnm.NativeInteractor
@@ -185,7 +142,7 @@ switch (Random.INSTANCE.nextInt(0, 12)) {
 }
 ```
 
-### 5.4 Detection Getters
+### 4.4 Detection Getters
 
 Used by `ReleaseAppProtectRuntime` rule engine:
 
@@ -206,9 +163,9 @@ sessionVerify() != "failed"` → block UI. The exit coroutine calls
 
 ---
 
-## 6. Native Layer Details
+## 5. Native Layer Details
 
-### 6.1 Library Mapping
+### 5.1 Library Mapping
 
 The `.so` libs are loaded directly from the split APK (16 KB aligned,
 uncompressed). ELF `p_vaddr = 0`, so **module base = mapping start address**.
@@ -222,7 +179,7 @@ Runtime code patching via `mprotect`/`writeU8` fails on these file-backed
 mappings; Frida `Interceptor.replace` works because it uses its own patching
 mechanism.
 
-### 6.2 `libfqvsvgwg.so` — `doInitV()`
+### 5.2 `libfqvsvgwg.so` — `doInitV()`
 
 JNI entry `Java_klo_yui_bnm_NativeInteractor_doInitV` at `0x53e10` (5-byte
 `jmp` to `0x517b0`). The function:
@@ -244,7 +201,7 @@ JNI entry `Java_klo_yui_bnm_NativeInteractor_doInitV` at `0x53e10` (5-byte
 (so `sub_506d0` returns `"TRUE"` ≠ `"NOT GETTING"`), plus replace `sub_50f30`
 with `return 0`.
 
-### 6.3 `libwueszxzj.so` — Detector Threads & Exit Sites
+### 5.3 `libwueszxzj.so` — Detector Threads & Exit Sites
 
 PLT stubs: `0xecad0` = `exit`; `0xecb00` = `abort`.
 
@@ -258,7 +215,7 @@ Thread entry at `0x75600` calls `sub_7da20` and `sub_7d520`, spawned via
 `pthread_create` during `JNI_OnLoad`. String decoder `sub_68980(...)` decodes
 obfuscated paths used for Frida/root artifact scanning.
 
-### 6.4 Other Native Libs
+### 5.4 Other Native Libs
 
 | Lib | Purpose |
 |---|---|
@@ -269,9 +226,9 @@ obfuscated paths used for Frida/root artifact scanning.
 
 ---
 
-## 7. Bypass Engineering Log
+## 6. Bypass Engineering Log
 
-### 7.1 Toolchain Notes
+### 6.1 Toolchain Notes
 
 - **Frida 17.x broke Java bridge** — `Java.perform` threw `ReferenceError:
   'Java' is not defined`. Fix: downgrade to **Frida 16.7.19** (both Python
@@ -281,7 +238,7 @@ obfuscated paths used for Frida/root artifact scanning.
   server liveness (Frida 17 helper mode); verify with `adb shell ps -A | grep
   frida`.
 
-### 7.2 Early Crash & Race Condition
+### 6.2 Early Crash & Race Condition
 
 App crashed before Java hooks could fire: `SIGABRT` at
 `libfqvsvgwg.so+0x51fff` ← `NativeInteractor.strV25` ← `AppProtectInitializer`.
@@ -290,7 +247,7 @@ Spawn gating (`device.spawn` → script load → `device.resume`) doesn't make
 `Java.perform` run before `Application.onCreate`; native hooks installed at
 script load time (before resume) were required.
 
-### 7.3 Patching Mechanism
+### 6.3 Patching Mechanism
 
 `Memory.patchCode()` and `Memory.protect('rwx')` + `writeU8` on APK-mapped
 `.so` pages failed (access violation or silent no-op), even though
@@ -301,7 +258,7 @@ Module discovery: `Process.enumerateModules()` does not list APK-embedded libs.
 Fix: parse `/proc/self/maps` in the `android_dlopen_ext` `onLeave` hook, match
 the split APK exec mapping at known file offsets.
 
-### 7.4 EGL Crash from Persistent dlopen Hooks
+### 6.4 EGL Crash from Persistent dlopen Hooks
 
 Keeping `dlopen`/`android_dlopen_ext` hooks attached caused RenderThread
 crashes:
@@ -313,7 +270,7 @@ crashes:
 **Fix**: detach both dlopen hooks once both target libs are patched. EGL then
 initializes normally.
 
-### 7.5 JNI_OnLoad Thread Race
+### 6.5 JNI_OnLoad Thread Race
 
 Detector threads spawn during `JNI_OnLoad` (inside `dlopen`, before our
 `onLeave` runs) and can reach `exit(1)` before patches are applied.
@@ -327,16 +284,16 @@ within `libwueszxzj`'s address range (`base..base+0xef000`), substitute a dummy
 start routine returning `NULL`. Both detector threads are blocked before
 executing.
 
-### 7.6 Java `System.exit` Blocking
+### 6.6 Java `System.exit` Blocking
 
 The SDK's coroutine calls `System.exit(0)`. Hooking `System.exit(int)` and
 `Runtime.exit(int)` as no-ops (with stack logging) keeps the app alive.
 
 ---
 
-## 8. Bypass Recipe
+## 7. Bypass Recipe
 
-### 8.1 Environment
+### 7.1 Environment
 
 - **Emulator**: Android 13 / API 33, `google_apis`, x86_64, rooted.
   GPU: `hw.gpu.mode=auto`.
@@ -351,13 +308,13 @@ adb shell chmod 755 /data/local/tmp/frida-server
 adb shell /data/local/tmp/frida-server &
 ```
 
-### 8.2 Spawn-Gated Launch
+### 7.2 Spawn-Gated Launch
 
 ```bash
 python launcher.py -p <package_name> -s bypass.js
 ```
 
-### 8.3 Hook Summary
+### 7.3 Hook Summary
 
 **At script load (before resume):**
 
@@ -379,7 +336,7 @@ python launcher.py -p <package_name> -s bypass.js
 
 3. **`System.exit(int)` and `Runtime.exit(int)`** → log stack, return (no-op).
 
-### 8.4 Verification
+### 7.4 Verification
 
 - App PID stays alive indefinitely.
 - App renders full onboarding UI with functional navigation.
@@ -388,7 +345,7 @@ python launcher.py -p <package_name> -s bypass.js
 
 ---
 
-## 9. Address Index
+## 8. Address Index
 
 | Lib | Address | Symbol / Purpose |
 |---|---|---|

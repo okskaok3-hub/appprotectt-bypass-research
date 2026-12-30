@@ -105,19 +105,6 @@ flowchart TD
 
 ---
 
-## Security Findings
-
-| # | Finding | Risk |
-|---|---------|------|
-| 1 | **Emulator detection relies on mutable system properties** — The core emulator gate checks world-writable system properties (`sys.oem_unlock_allowed`, `sys.usb.configfs`) defeatable with `setprop` and a single native function replacement. | **Medium** |
-| 2 | **Hardcoded version string as integrity gate** — `checkManager()` compares `rrr()` output against the literal `"4.13.0"`. A 19-byte JNI hook bypasses the entire integrity check. | **Medium** |
-| 3 | **Detector threads defeatable via `pthread_create` interception — no watchdog** — Hooking `pthread_create` and filtering by address range blocks all detector threads. No heartbeat detects their absence. | **Medium** |
-| 4 | **`FLAG_DEBUGGABLE` skips native protection entirely** — A debuggable app flag causes the startup path to skip `doInitV()`, bypassing the entire native layer. | **Low** |
-| 5 | **All termination paths are client-side `System.exit`** — Every enforcement action ultimately calls `System.exit()` or `Runtime.exit()`, neutralizable by hooking two Java methods. | **Medium** |
-| 6 | **No attestation or server-side binding** — No Play Integrity / SafetyNet attestation, no device binding, no challenge-response. The server accepts API calls from a bypassed client. | **High** |
-
----
-
 ## Bypass Techniques
 
 The complete bypass uses a spawn-gated Frida script that installs hooks before `Application.onCreate` runs. Key techniques:
