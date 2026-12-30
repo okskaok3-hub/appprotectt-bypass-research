@@ -11,6 +11,7 @@ Research documenting the five-layer protection architecture of AppProtectt, a co
 ## Table of Contents
 
 - [Overview](#overview)
+- [Vendor — Protectt.ai](#vendor--protecttai)
 - [Protection Architecture](#protection-architecture)
 - [Security Findings](#security-findings)
 - [Bypass Techniques](#bypass-techniques)
@@ -23,11 +24,49 @@ Research documenting the five-layer protection architecture of AppProtectt, a co
 
 ## Overview
 
-**AppProtectt** (`ai.protectt.app.security.*`) is a commercial mobile application protection SDK that provides anti-tamper, anti-hooking, root detection, and emulator detection capabilities. It is deployed in production fintech applications to protect sensitive financial operations.
+**AppProtectt by Protectt.ai Labs Pvt. Ltd.** (`ai.protectt.app.security.*`) is a commercial mobile application protection SDK that provides anti-tamper, anti-hooking, root detection, and emulator detection capabilities. It is deployed in production fintech applications to protect sensitive financial operations.
 
 This research reverse-engineers the SDK's five protection layers — from native emulator abort to background detector threads — and demonstrates that all layers can be defeated with a single Frida script. The bypass achieves full app functionality including UI rendering and API communication on a rooted Android emulator.
 
 The core weakness is a purely client-side protection model: no server-side attestation, no integrity binding, and all enforcement via `System.exit()` calls that can be hooked away.
+
+---
+
+## Vendor — Protectt.ai
+
+AppProtectt is developed by **Protectt.ai Labs Pvt. Ltd.**, a mobile application security company focused on runtime protection for the BFSI and fintech sector. The SDK is marketed as a RASP (Runtime Application Self-Protection) solution with autonomous runtime controls powered by AI and behavioral science.
+
+| Detail | Value |
+|--------|-------|
+| **Company** | Protectt.ai Labs Pvt. Ltd. |
+| **Founded** | 2018, Mumbai, India |
+| **HQ** | Runwal Square, 9th Floor, JB Nagar, Andheri East, Mumbai 400059 |
+| **Founders** | Manish Mimani (CEO), Mohanraj Selvaraj (Co-Founder & Head of Engineering) |
+| **Other Offices** | Dover DE (USA), Dubai (UAE) |
+| **Market** | BFSI, fintech, and government mobile applications (India-focused) |
+| **Compliance Claims** | RBI DPSC, SEBI CSCRF, NPCI IS-003, IRDAI 2023, PCI DSS, ISO 27001, OWASP MASVS |
+| **Marketplaces** | AWS Marketplace, Microsoft Marketplace |
+| **Website** | [protectt.ai](https://protectt.ai/) |
+| **Contact** | consult@protectt.ai |
+
+### Marketed Claims vs. Reversed Binary
+
+The following table maps the vendor's public marketing claims to what was actually observed during reverse engineering of the SDK binary (version 4.13.0):
+
+| Marketed Claim | Observed in Binary |
+|---|---|
+| "150+ autonomous runtime controls" | Five discrete layers: native abort, integrity gate, detector threads, rule engine, third-party SDKs |
+| "Configure Policies — Block, Warn, Log, Close" | Server rule engine (ruleid 47/250/1036) dispatches to `System.exit(0)` |
+| "OTA policy updates" | `ReleaseAppProtectRuntime` processes server-delivered rules dynamically |
+| "Anti-hooking" | Frida Gum detector (`sub_7da20`), linker artifact detector (`sub_7d520`) |
+| "Root detection" | `sys.oem_unlock_allowed` check, su path enumeration, Magisk mount detection |
+| "Emulator detection" | `doInitV()` — `Build.getRadioVersion()`, `ro.product.*`, `sys.usb.configfs` |
+| SDK version "4.13.0" | Hardcoded in native `rrr()` integrity check |
+| "Single line of code integration" | `AppProtectInitializer` via Hilt / AndroidX Startup |
+| "&lt;2 MB SDK size" | Two native libraries (`libfqvsvgwg.so`, `libwueszxzj.so`) plus Java layer |
+| "Sub-50 ms latency" | Not independently verified |
+
+> **Note:** The package namespace `ai.protectt.*` maps directly to the company domain `protectt.ai`, confirming attribution.
 
 ---
 

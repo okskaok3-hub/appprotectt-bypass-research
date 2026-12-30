@@ -30,7 +30,40 @@ and stays alive indefinitely.
 
 ---
 
-## 2. Security Findings
+
+## 2. Vendor Information
+
+**AppProtectt** is a Runtime Application Self-Protection (RASP) SDK developed by **Protectt.ai Labs Pvt. Ltd.**, a mobile security company founded in 2018 in Mumbai, India. The SDK targets BFSI, fintech, and government mobile applications, with a heavy India market focus. The package namespace `ai.protectt.*` observed throughout the reversed binary maps directly to the company's domain **protectt.ai**.
+
+**Key Facts:**
+
+- **Founders**: Manish Mimani (CEO), Mohanraj Selvaraj (Co-Founder & Head of Engineering)
+- **Headquarters**: Runwal Square, 9th Floor, JB Nagar, Andheri East, Mumbai 400059, India
+- **Additional offices**: Dover, Delaware, USA; Dubai, UAE
+- **Compliance claims**: RBI DPSC, SEBI CSCRF, NPCI IS-003, IRDAI 2023, PCI DSS, ISO 27001, OWASP MASVS
+- **Listed on**: AWS Marketplace, Microsoft Marketplace
+- **Latest release**: New version launched February 2026 in Dubai
+- **Marketing claims**: 150+ autonomous runtime controls, AI & behavioral-science powered, sub-50ms latency, <2MB SDK footprint, "100 billion app sessions"
+- **Website**: https://protectt.ai/
+- **LinkedIn**: https://www.linkedin.com/company/protectt-ai-labs-pvt-ltd
+- **Contact**: consult@protectt.ai
+
+### Marketed Features vs. Reversed Binary
+
+| Marketed Claim | Evidence Found in Binary |
+|---|---|
+| "150+ autonomous runtime controls" | 5 layers identified: native abort, integrity gate, detector threads, rule engine, 3rd-party SDKs |
+| "Configure Policies — Block, Warn, Log, Close" | Server rule engine (`ruleid` 47/250/1036) → `System.exit(0)` |
+| "OTA policy updates" | `ReleaseAppProtectRuntime` processes server rules dynamically |
+| "Anti-hooking" | Frida Gum detector (`sub_7da20`), linker detector (`sub_7d520`) |
+| "Root detection" | `sys.oem_unlock_allowed`, su path checks, Magisk mount detection |
+| "Emulator detection" | `doInitV()` — `Build.getRadioVersion`, `ro.product.*`, `sys.usb.configfs` |
+| SDK version "4.13.0" | Hardcoded in `rrr()` integrity check |
+| "Single line of code integration" | `AppProtectInitializer` via Hilt/AndroidX Startup |
+
+---
+
+## 3. Security Findings
 
 ### Finding 1 — Emulator Detection Relies on Mutable System Properties
 **Risk: Medium** — The core emulator gate (`doInitV`) checks world-writable
@@ -73,7 +106,7 @@ from a bypassed client without additional verification.
 
 ---
 
-## 3. Protection Architecture
+## 4. Protection Architecture
 
 ```mermaid
 flowchart TD
@@ -98,9 +131,9 @@ flowchart TD
 
 ---
 
-## 4. Java Layer Details
+## 5. Java Layer Details
 
-### 4.1 Startup Chain
+### 5.1 Startup Chain
 
 `App.onCreate` → Hilt initializers →
 `AppProtectInitializer.create(Context)` →
@@ -111,7 +144,7 @@ flowchart TD
    to build client metadata (package name, channel, license key).
 3. SDK initializer receives build timestamp, variant, and version code.
 
-### 4.2 Debuggable Branch
+### 5.2 Debuggable Branch
 
 In the SDK's gate method:
 
@@ -126,7 +159,7 @@ if ((app.getApplicationInfo().flags & 2) != 0) {   // FLAG_DEBUGGABLE
 A repackaged `android:debuggable="true"` app skips `strV25()` entirely, though
 signature/integrity checks elsewhere would need separate bypass.
 
-### 4.3 `NativeInteractor` — Static Init & `checkManager`
+### 5.3 `NativeInteractor` — Static Init & `checkManager`
 
 ```java
 // klo.yui.bnm.NativeInteractor
@@ -152,7 +185,7 @@ switch (Random.INSTANCE.nextInt(0, 12)) {
 }
 ```
 
-### 4.4 Detection Getters
+### 5.4 Detection Getters
 
 Used by `ReleaseAppProtectRuntime` rule engine:
 
@@ -173,9 +206,9 @@ sessionVerify() != "failed"` → block UI. The exit coroutine calls
 
 ---
 
-## 5. Native Layer Details
+## 6. Native Layer Details
 
-### 5.1 Library Mapping
+### 6.1 Library Mapping
 
 The `.so` libs are loaded directly from the split APK (16 KB aligned,
 uncompressed). ELF `p_vaddr = 0`, so **module base = mapping start address**.
@@ -189,7 +222,7 @@ Runtime code patching via `mprotect`/`writeU8` fails on these file-backed
 mappings; Frida `Interceptor.replace` works because it uses its own patching
 mechanism.
 
-### 5.2 `libfqvsvgwg.so` — `doInitV()`
+### 6.2 `libfqvsvgwg.so` — `doInitV()`
 
 JNI entry `Java_klo_yui_bnm_NativeInteractor_doInitV` at `0x53e10` (5-byte
 `jmp` to `0x517b0`). The function:
@@ -211,7 +244,7 @@ JNI entry `Java_klo_yui_bnm_NativeInteractor_doInitV` at `0x53e10` (5-byte
 (so `sub_506d0` returns `"TRUE"` ≠ `"NOT GETTING"`), plus replace `sub_50f30`
 with `return 0`.
 
-### 5.3 `libwueszxzj.so` — Detector Threads & Exit Sites
+### 6.3 `libwueszxzj.so` — Detector Threads & Exit Sites
 
 PLT stubs: `0xecad0` = `exit`; `0xecb00` = `abort`.
 
@@ -225,7 +258,7 @@ Thread entry at `0x75600` calls `sub_7da20` and `sub_7d520`, spawned via
 `pthread_create` during `JNI_OnLoad`. String decoder `sub_68980(...)` decodes
 obfuscated paths used for Frida/root artifact scanning.
 
-### 5.4 Other Native Libs
+### 6.4 Other Native Libs
 
 | Lib | Purpose |
 |---|---|
@@ -236,9 +269,9 @@ obfuscated paths used for Frida/root artifact scanning.
 
 ---
 
-## 6. Bypass Engineering Log
+## 7. Bypass Engineering Log
 
-### 6.1 Toolchain Notes
+### 7.1 Toolchain Notes
 
 - **Frida 17.x broke Java bridge** — `Java.perform` threw `ReferenceError:
   'Java' is not defined`. Fix: downgrade to **Frida 16.7.19** (both Python
@@ -248,7 +281,7 @@ obfuscated paths used for Frida/root artifact scanning.
   server liveness (Frida 17 helper mode); verify with `adb shell ps -A | grep
   frida`.
 
-### 6.2 Early Crash & Race Condition
+### 7.2 Early Crash & Race Condition
 
 App crashed before Java hooks could fire: `SIGABRT` at
 `libfqvsvgwg.so+0x51fff` ← `NativeInteractor.strV25` ← `AppProtectInitializer`.
@@ -257,7 +290,7 @@ Spawn gating (`device.spawn` → script load → `device.resume`) doesn't make
 `Java.perform` run before `Application.onCreate`; native hooks installed at
 script load time (before resume) were required.
 
-### 6.3 Patching Mechanism
+### 7.3 Patching Mechanism
 
 `Memory.patchCode()` and `Memory.protect('rwx')` + `writeU8` on APK-mapped
 `.so` pages failed (access violation or silent no-op), even though
@@ -268,7 +301,7 @@ Module discovery: `Process.enumerateModules()` does not list APK-embedded libs.
 Fix: parse `/proc/self/maps` in the `android_dlopen_ext` `onLeave` hook, match
 the split APK exec mapping at known file offsets.
 
-### 6.4 EGL Crash from Persistent dlopen Hooks
+### 7.4 EGL Crash from Persistent dlopen Hooks
 
 Keeping `dlopen`/`android_dlopen_ext` hooks attached caused RenderThread
 crashes:
@@ -280,7 +313,7 @@ crashes:
 **Fix**: detach both dlopen hooks once both target libs are patched. EGL then
 initializes normally.
 
-### 6.5 JNI_OnLoad Thread Race
+### 7.5 JNI_OnLoad Thread Race
 
 Detector threads spawn during `JNI_OnLoad` (inside `dlopen`, before our
 `onLeave` runs) and can reach `exit(1)` before patches are applied.
@@ -294,16 +327,16 @@ within `libwueszxzj`'s address range (`base..base+0xef000`), substitute a dummy
 start routine returning `NULL`. Both detector threads are blocked before
 executing.
 
-### 6.6 Java `System.exit` Blocking
+### 7.6 Java `System.exit` Blocking
 
 The SDK's coroutine calls `System.exit(0)`. Hooking `System.exit(int)` and
 `Runtime.exit(int)` as no-ops (with stack logging) keeps the app alive.
 
 ---
 
-## 7. Bypass Recipe
+## 8. Bypass Recipe
 
-### 7.1 Environment
+### 8.1 Environment
 
 - **Emulator**: Android 13 / API 33, `google_apis`, x86_64, rooted.
   GPU: `hw.gpu.mode=auto`.
@@ -318,13 +351,13 @@ adb shell chmod 755 /data/local/tmp/frida-server
 adb shell /data/local/tmp/frida-server &
 ```
 
-### 7.2 Spawn-Gated Launch
+### 8.2 Spawn-Gated Launch
 
 ```bash
 python launcher.py -p <package_name> -s bypass.js
 ```
 
-### 7.3 Hook Summary
+### 8.3 Hook Summary
 
 **At script load (before resume):**
 
@@ -346,7 +379,7 @@ python launcher.py -p <package_name> -s bypass.js
 
 3. **`System.exit(int)` and `Runtime.exit(int)`** → log stack, return (no-op).
 
-### 7.4 Verification
+### 8.4 Verification
 
 - App PID stays alive indefinitely.
 - App renders full onboarding UI with functional navigation.
@@ -355,7 +388,7 @@ python launcher.py -p <package_name> -s bypass.js
 
 ---
 
-## 8. Address Index
+## 9. Address Index
 
 | Lib | Address | Symbol / Purpose |
 |---|---|---|

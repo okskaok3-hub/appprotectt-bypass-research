@@ -161,6 +161,7 @@ footer .heart{color:var(--high)}
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
     AppProtectt Research
   </a>
+  <a href="#vendor"><span class="toc-dot"></span>Vendor</a>
   <a href="#architecture"><span class="toc-dot"></span>Architecture</a>
   <a href="#layers"><span class="toc-dot"></span>Layers</a>
   <a href="#findings"><span class="toc-dot"></span>Findings</a>
@@ -188,6 +189,89 @@ footer .heart{color:var(--high)}
     <div class="stat"><span class="stat-num">3</span><span class="stat-label">Native Libraries</span></div>
     <div class="stat"><span class="stat-num">1</span><span class="stat-label">Script</span></div>
   </div>
+</div>
+</section>
+
+<!-- VENDOR -->
+<section id="vendor">
+<div class="container">
+  <h2>Vendor — Protectt.ai Labs Pvt. Ltd.</h2>
+  <p>AppProtectt is a commercial RASP (Runtime Application Self-Protection) SDK built by <strong style="color:var(--text)">Protectt.ai Labs Pvt. Ltd.</strong>, a Mumbai-based security company targeting the BFSI and fintech mobile app market. Understanding the vendor's claims is essential context for evaluating the bypass.</p>
+
+  <div class="card" style="margin-bottom:1.5rem">
+    <div class="card-header">
+      <div class="card-icon" style="background:var(--purple-bg);color:var(--purple)">🏢</div>
+      <div>
+        <h3 style="margin-bottom:.2rem">Company Profile</h3>
+        <p style="margin-bottom:0;font-size:.85rem">Key facts about the SDK vendor</p>
+      </div>
+    </div>
+    <table class="addr-table" style="margin-top:.8rem">
+      <tr><td style="width:160px;color:var(--text2);font-family:var(--font);font-weight:600">Founded</td><td style="font-family:var(--font)">2018, Mumbai, India</td></tr>
+      <tr><td style="color:var(--text2);font-family:var(--font);font-weight:600">Founders</td><td style="font-family:var(--font)">Manish Mimani (CEO), Mohanraj Selvaraj (Co-Founder)</td></tr>
+      <tr><td style="color:var(--text2);font-family:var(--font);font-weight:600">HQ</td><td style="font-family:var(--font)">Runwal Square, Andheri East, Mumbai 400059</td></tr>
+      <tr><td style="color:var(--text2);font-family:var(--font);font-weight:600">Market</td><td style="font-family:var(--font)">BFSI / fintech / government mobile apps — heavy India focus</td></tr>
+      <tr><td style="color:var(--text2);font-family:var(--font);font-weight:600">Claims</td><td style="font-family:var(--font)">150+ runtime controls · sub-50 ms latency · &lt;2 MB SDK</td></tr>
+      <tr><td style="color:var(--text2);font-family:var(--font);font-weight:600">Compliance</td><td style="font-family:var(--font)">RBI DPSC · SEBI CSCRF · PCI DSS · ISO 27001 · OWASP MASVS</td></tr>
+      <tr><td style="color:var(--text2);font-family:var(--font);font-weight:600">Listed on</td><td style="font-family:var(--font)">AWS Marketplace · Microsoft Marketplace</td></tr>
+      <tr><td style="color:var(--text2);font-family:var(--font);font-weight:600">Website</td><td style="font-family:var(--font)"><a href="https://protectt.ai/" target="_blank" rel="noopener">protectt.ai</a></td></tr>
+    </table>
+  </div>
+
+  <h3 style="margin-top:2rem">Marketed Claims vs. Reversed Binary</h3>
+  <p>Every marketed feature was confirmed in the reversed binary — the question is not <em>whether</em> the controls exist, but <em>how robust</em> they are against instrumentation.</p>
+
+  <table class="addr-table">
+    <thead>
+      <tr>
+        <th style="width:42%">Marketed Feature</th>
+        <th style="width:42%">Found in Binary</th>
+        <th style="width:16%;text-align:center">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style="font-family:var(--font)">"150+ autonomous runtime controls"</td>
+        <td style="font-family:var(--font)">5 layers: native abort, integrity gate, detector threads, rule engine, 3rd-party SDKs</td>
+        <td style="text-align:center;color:var(--green)">✓ Confirmed</td>
+      </tr>
+      <tr>
+        <td style="font-family:var(--font)">Configure Policies — Block, Warn, Log, Close</td>
+        <td>Server rule engine (ruleid 47/250/1036) → System.exit(0)</td>
+        <td style="text-align:center;color:var(--green)">✓ Confirmed</td>
+      </tr>
+      <tr>
+        <td style="font-family:var(--font)">OTA policy updates</td>
+        <td style="font-family:var(--font)">ReleaseAppProtectRuntime processes server rules dynamically</td>
+        <td style="text-align:center;color:var(--green)">✓ Confirmed</td>
+      </tr>
+      <tr>
+        <td style="font-family:var(--font)">Anti-hooking</td>
+        <td>Frida Gum detector (sub_7da20), linker detector (sub_7d520)</td>
+        <td style="text-align:center;color:var(--green)">✓ Confirmed</td>
+      </tr>
+      <tr>
+        <td style="font-family:var(--font)">Root detection</td>
+        <td>sys.oem_unlock_allowed, su paths, Magisk mount checks</td>
+        <td style="text-align:center;color:var(--green)">✓ Confirmed</td>
+      </tr>
+      <tr>
+        <td style="font-family:var(--font)">Emulator detection</td>
+        <td>doInitV() — Build.getRadioVersion, ro.product.*, sys.usb.configfs</td>
+        <td style="text-align:center;color:var(--green)">✓ Confirmed</td>
+      </tr>
+      <tr>
+        <td style="font-family:var(--font)">Single line of code integration</td>
+        <td style="font-family:var(--font)">AppProtectInitializer via Hilt/AndroidX Startup</td>
+        <td style="text-align:center;color:var(--green)">✓ Confirmed</td>
+      </tr>
+      <tr>
+        <td style="font-family:var(--font)">Package namespace ai.protectt.*</td>
+        <td style="font-family:var(--font)">Maps directly to company domain protectt.ai</td>
+        <td style="text-align:center;color:var(--green)">✓ Confirmed</td>
+      </tr>
+    </tbody>
+  </table>
 </div>
 </section>
 
