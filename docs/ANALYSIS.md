@@ -1,0 +1,377 @@
+# AppProtectt — Protection Analysis & Bypass
+
+SDK: `ai.protectt.app.security.*`
+Date: 2026-12-30
+
+---
+
+## 1. Executive Summary
+
+AppProtectt is a commercial Android anti-tamper SDK with five protection layers:
+
+1. **Startup native abort** — `doInitV()` in `libfqvsvgwg.so` triggers
+   `SIGABRT` on emulator/root indicators (Build radio version,
+   `sys.oem_unlock_allowed`, `ro.product.*` fingerprint, `sys.usb.configfs`).
+2. **Version-gated integrity check** — `NativeInteractor.checkManager()` calls
+   native `rrr()`; any return value other than `"4.13.0"` triggers a randomized
+   crash (one of 12 paths: `System.exit`, exceptions, OOM loop, etc.).
+3. **Background detector threads** — `libwueszxzj.so` spawns pthreads during
+   `JNI_OnLoad` that scan for Frida/root/hook artifacts and call `exit(1)` from
+   three functions: `sub_7da20` (Frida Gum), `sub_7d520` (linker), `sub_67f50`
+   (signal/integrity).
+4. **Java-side detection reporting** — `NativeInteractor` detection getters feed
+   server-side rules; the response handler can call `System.exit(0)`.
+5. **Third-party SDKs** — Talsec (`libsecurity.so`) and RootBeer
+   (`libtoolChecker.so`, via Sumsub KYC SDK) add independent root/hook checks.
+
+**All five layers were bypassed** on a rooted API 33 x86_64 emulator using
+Frida 16.7.19 with a spawn-gated script. The app reaches full onboarding UI
+and stays alive indefinitely.
+
+---
+
+## 2. Security Findings
+
+### Finding 1 — Emulator Detection Relies on Mutable System Properties
+**Risk: Medium** — The core emulator gate (`doInitV`) checks world-writable
+system properties (`sys.oem_unlock_allowed`, `sys.usb.configfs`) that any root
+shell can set via `setprop`. Combined with a single native function
+(`sub_50f30`) for product fingerprint validation, the entire startup abort is
+defeatable with two `setprop` commands and one function replacement.
+
+### Finding 2 — Hardcoded Version String as Integrity Gate
+**Risk: Medium** — `checkManager()` compares native `rrr()` output against the
+literal string `"4.13.0"`. An attacker who hooks `rrr()` to return this string
+(19 bytes of JNI) bypasses the integrity check entirely. The randomized crash
+switch adds no security: all 12 branches are client-side and unreachable once
+the string matches.
+
+### Finding 3 — Detector Threads Defeatable via `pthread_create` Interception
+**Risk: Medium** — The three detector functions in `libwueszxzj.so` run in
+threads spawned during `JNI_OnLoad`. Hooking `pthread_create` and checking
+whether `start_routine` falls within the library's address range blocks all
+detector threads before they execute. The detectors have no watchdog or
+heartbeat to detect their own absence.
+
+### Finding 4 — `FLAG_DEBUGGABLE` Skips Native Protection Entirely
+**Risk: Low** (requires repackaging, which triggers signature checks) — The
+Java startup path checks `ApplicationInfo.flags & FLAG_DEBUGGABLE`; if set,
+`strV25()` (the `doInitV` caller) is never invoked, skipping the entire native
+protection layer.
+
+### Finding 5 — All Termination Paths Are Client-Side `System.exit`
+**Risk: Medium** — Every enforcement action (detector threads, rule engine,
+integrity check) ultimately calls `System.exit()` or `Runtime.exit()`. Hooking
+these two Java methods as no-ops neutralizes all kill paths. No server-side
+session invalidation or token revocation was observed.
+
+### Finding 6 — No Attestation or Server-Side Binding
+**Risk: High** — AppProtectt's checks are purely client-side. No Play Integrity
+/ SafetyNet attestation token is sent to the server. No device binding or
+challenge-response was observed during startup. The server accepts API calls
+from a bypassed client without additional verification.
+
+---
+
+## 3. Protection Architecture
+
+```mermaid
+flowchart TD
+    A[App.onCreate] --> B[AppProtectInitializer]
+    B --> C[ReleaseAppProtectRuntime.initialize]
+    C --> D["System.loadLibrary('app')"]
+    C --> E[SDK init chain]
+    E --> F[Debuggable check]
+    F -->|not debuggable| G[doInitV native]
+    G -->|emulator detected| I[SIGABRT]
+    G -->|passes| J[background detectors]
+    A --> K[NativeInteractor static init]
+    K --> L[loadLibrary fqvsvgwg + wueszxzj]
+    K --> M["checkManager → rrr()"]
+    M -->|"≠ '4.13.0'"| N[random crash]
+    J --> O[detector threads via pthread_create]
+    O --> P[Gum / Linker / Signal detectors]
+    P -->|detected| Q["exit(1)"]
+    F --> R[Java rule engine]
+    R -->|rule match| S["System.exit(0)"]
+```
+
+---
+
+## 4. Java Layer Details
+
+### 4.1 Startup Chain
+
+`App.onCreate` → Hilt initializers →
+`AppProtectInitializer.create(Context)` →
+`ReleaseAppProtectRuntime.initialize(Application, ...)`:
+
+1. `nativeBridge.ensureLibraryLoaded()` → `System.loadLibrary("app")`.
+2. `nativeBridge.createClientInfo(...)` calls native functions in `libapp.so`
+   to build client metadata (package name, channel, license key).
+3. SDK initializer receives build timestamp, variant, and version code.
+
+### 4.2 Debuggable Branch
+
+In the SDK's gate method:
+
+```java
+if ((app.getApplicationInfo().flags & 2) != 0) {   // FLAG_DEBUGGABLE
+    // Skip native protection entirely
+} else {
+    NativeInteractor.INSTANCE.strV25();              // → native doInitV()
+}
+```
+
+A repackaged `android:debuggable="true"` app skips `strV25()` entirely, though
+signature/integrity checks elsewhere would need separate bypass.
+
+### 4.3 `NativeInteractor` — Static Init & `checkManager`
+
+```java
+// klo.yui.bnm.NativeInteractor
+static {
+    System.loadLibrary("fqvsvgwg");
+    System.loadLibrary("wueszxzj");
+    libraryLoaded = true;
+    INSTANCE.checkManager();
+}
+```
+
+`checkManager()`:
+```java
+String str;
+try { str = rrr(); } catch (UnsatisfiedLinkError e) { str = "not_defined"; }
+if (Intrinsics.areEqual(str, "4.13.0")) return;
+switch (Random.INSTANCE.nextInt(0, 12)) {
+    case 3:  System.exit(1);
+    case 5:  while (true) { new ArrayList().add(new byte[16384]); }  // OOM
+    case 8:  ThreadsKt.thread$default(...); Thread.sleep(100);
+             throw new RuntimeException("Thread termination fallback crash");
+    // ... 9 more branches
+}
+```
+
+### 4.4 Detection Getters
+
+Used by `ReleaseAppProtectRuntime` rule engine:
+
+| Getter | Native | Expected safe value |
+|---|---|---|
+| `getDetectIsFridaRunning()` → `str1000()` | must equal `getStrF1()` | match sentinel |
+| `getFridaSoLoadedFlag()` → `str1003()` | — | `"G"` |
+| `isMagiskMountPathIdentify()` → `iMP()` | — | `false` |
+| `rootOemFromNDK()` → `getOE()` | — | not `"NOT GETTING"` |
+| `checkEmulatorUsb()` → `getEmuUsb()` | — | not `[sys.usb.configfs]: [0]` |
+| `suPaths()` → `getSP()` | — | empty |
+| `sessionVerify()` → `str1004()` | — | `"failed"` |
+| `appInteg007(Context)` → `getAI007()` | — | non-empty, non-`"null"` |
+
+Rule examples: `ruleid == 250` → frida comparison; `ruleid == 1036 &&
+sessionVerify() != "failed"` → block UI. The exit coroutine calls
+`System.exit(0)`.
+
+---
+
+## 5. Native Layer Details
+
+### 5.1 Library Mapping
+
+The `.so` libs are loaded directly from the split APK (16 KB aligned,
+uncompressed). ELF `p_vaddr = 0`, so **module base = mapping start address**.
+
+| Lib | APK data_start (mmap offset) |
+|---|---|
+| `libfqvsvgwg.so` | `0xa5c000` |
+| `libwueszxzj.so` | `0x2db4000` (range `base..base+0xef000`) |
+
+Runtime code patching via `mprotect`/`writeU8` fails on these file-backed
+mappings; Frida `Interceptor.replace` works because it uses its own patching
+mechanism.
+
+### 5.2 `libfqvsvgwg.so` — `doInitV()`
+
+JNI entry `Java_klo_yui_bnm_NativeInteractor_doInitV` at `0x53e10` (5-byte
+`jmp` to `0x517b0`). The function:
+
+1. Calls `Build.getRadioVersion()` via JNI.
+2. `sub_506d0`: reads `sys.oem_unlock_allowed` → returns `"NOT GETTING"` if
+   unset/≤0, else `"TRUE"`/`"FALSE"`.
+3. Reads `ro.build.version.sdk`.
+4. Reads `sys.usb.configfs` via `__system_property_get`.
+5. `sub_50f30`: reads `ro.product.brand`, `ro.product.device`,
+   `ro.build.fingerprint` (emulator fingerprint check).
+6. **Abort condition**: `sub_50f30() != 0` (emulator fingerprint), **OR**
+   `Build.getRadioVersion()` ∈ `{null, "", "1.0.0.0", "G9300ZCU2API3",
+   "MPSS.AT.2.0.c4.7-00070-8998_GEN_PACK-2.179387.1.214666.1"}` while SDK ≥ 24
+   and `sub_506d0() == "NOT GETTING"` and `sys.usb.configfs == "0"`.
+7. On abort → `call abort` at `0x51ffb` (PLT `0x88fa0`).
+
+**Bypass**: `setprop sys.oem_unlock_allowed 1` + `setprop sys.usb.configfs 1`
+(so `sub_506d0` returns `"TRUE"` ≠ `"NOT GETTING"`), plus replace `sub_50f30`
+with `return 0`.
+
+### 5.3 `libwueszxzj.so` — Detector Threads & Exit Sites
+
+PLT stubs: `0xecad0` = `exit`; `0xecb00` = `abort`.
+
+| Function | Exit site | Purpose |
+|---|---|---|
+| `sub_7da20` | `0x7e052` → `exit(1)` | Frida Gum detector — opens obfuscated path via `sub_68980(...)`, logs `AppProtectt: G-M..1.1` |
+| `sub_7d520` | `0x7d8ac` → `exit(1)` | Linker detector — opens obfuscated path, logs `L-J..1.1`, calls `sub_6d370("lin")` |
+| `sub_67f50` | `0x683d9` → `exit(1)` | Signal/integrity — installs signal handlers (SIGABRT/SIGSEGV/SIGFPE/SIGILL/SIGBUS via `sigaction(...,0x68ff0)`), checks decoded paths |
+
+Thread entry at `0x75600` calls `sub_7da20` and `sub_7d520`, spawned via
+`pthread_create` during `JNI_OnLoad`. String decoder `sub_68980(...)` decodes
+obfuscated paths used for Frida/root artifact scanning.
+
+### 5.4 Other Native Libs
+
+| Lib | Purpose |
+|---|---|
+| `libapp.so` (320 KB) | `ReleaseAppProtectNativeBridge` JNI (`nativeLoadCheck`, `nativeForceClose`, ...) |
+| `libsecurity.so` | Talsec SDK (`LIBFRIDAH` string) |
+| `libtoolChecker.so` | RootBeer native (used by Sumsub KYC SDK) |
+| `libclib.so`, `libc40a.so`, `libd124.so`, `libe9ee.so`, `libedf7.so` | Obfuscated AppProtectt modules |
+
+---
+
+## 6. Bypass Engineering Log
+
+### 6.1 Toolchain Notes
+
+- **Frida 17.x broke Java bridge** — `Java.perform` threw `ReferenceError:
+  'Java' is not defined`. Fix: downgrade to **Frida 16.7.19** (both Python
+  package and `frida-server`).
+- **Spawn mode** — `device.spawn` fails with "need Gadget to attach on jailed
+  Android" when `frida-server` isn't running. `frida-ps` working doesn't prove
+  server liveness (Frida 17 helper mode); verify with `adb shell ps -A | grep
+  frida`.
+
+### 6.2 Early Crash & Race Condition
+
+App crashed before Java hooks could fire: `SIGABRT` at
+`libfqvsvgwg.so+0x51fff` ← `NativeInteractor.strV25` ← `AppProtectInitializer`.
+
+Spawn gating (`device.spawn` → script load → `device.resume`) doesn't make
+`Java.perform` run before `Application.onCreate`; native hooks installed at
+script load time (before resume) were required.
+
+### 6.3 Patching Mechanism
+
+`Memory.patchCode()` and `Memory.protect('rwx')` + `writeU8` on APK-mapped
+`.so` pages failed (access violation or silent no-op), even though
+`Memory.protect` returned true. **`Interceptor.replace` worked** on the same
+mappings.
+
+Module discovery: `Process.enumerateModules()` does not list APK-embedded libs.
+Fix: parse `/proc/self/maps` in the `android_dlopen_ext` `onLeave` hook, match
+the split APK exec mapping at known file offsets.
+
+### 6.4 EGL Crash from Persistent dlopen Hooks
+
+Keeping `dlopen`/`android_dlopen_ext` hooks attached caused RenderThread
+crashes:
+- GPU `auto` → SIGSEGV in `libEGL.so egl_display_t::initialize → strstr`
+- `swiftshader`/`software` → `Failed to create context, error =
+  EGL_NOT_INITIALIZED`
+- `swangle` and `host` GPU modes failed to boot the emulator
+
+**Fix**: detach both dlopen hooks once both target libs are patched. EGL then
+initializes normally.
+
+### 6.5 JNI_OnLoad Thread Race
+
+Detector threads spawn during `JNI_OnLoad` (inside `dlopen`, before our
+`onLeave` runs) and can reach `exit(1)` before patches are applied.
+
+Attempted fix: replace native `exit`/`_exit` with `pthread_exit(NULL)` to kill
+only the detector thread → caused `SIGTRAP`/`SIGSEGV` (thread continued past
+exit to `__stack_chk_fail`).
+
+**Working fix**: hook `pthread_create` at script load. If `start_routine` falls
+within `libwueszxzj`'s address range (`base..base+0xef000`), substitute a dummy
+start routine returning `NULL`. Both detector threads are blocked before
+executing.
+
+### 6.6 Java `System.exit` Blocking
+
+The SDK's coroutine calls `System.exit(0)`. Hooking `System.exit(int)` and
+`Runtime.exit(int)` as no-ops (with stack logging) keeps the app alive.
+
+---
+
+## 7. Bypass Recipe
+
+### 7.1 Environment
+
+- **Emulator**: Android 13 / API 33, `google_apis`, x86_64, rooted.
+  GPU: `hw.gpu.mode=auto`.
+- **Frida**: `frida-server-16.7.19-android-x86_64` on device; `frida==16.7.19`
+  Python package.
+
+```bash
+adb root
+adb shell "setprop sys.oem_unlock_allowed 1; setprop sys.usb.configfs 1"
+adb push frida-server-16.7.19-android-x86_64 /data/local/tmp/frida-server
+adb shell chmod 755 /data/local/tmp/frida-server
+adb shell /data/local/tmp/frida-server &
+```
+
+### 7.2 Spawn-Gated Launch
+
+```bash
+python launcher.py -p <package_name> -s bypass.js
+```
+
+### 7.3 Hook Summary
+
+**At script load (before resume):**
+
+1. **`pthread_create` hook** — if `start_routine` ∈ `libwueszxzj` range
+   (maps: split APK offset `0x2db4000`, size `0xef000`),
+   replace with dummy returning `NULL`. Blocks both detector threads.
+
+2. **`android_dlopen_ext` / `dlopen` hook** — on `onLeave`:
+   - `libfqvsvgwg.so` loaded → find base (maps offset `0xa5c000`), replace
+     `base+0x50f30` with `return 0` (kills emulator fingerprint check).
+   - `libwueszxzj.so` loaded → find base (maps offset `0x2db4000`):
+     - `base+0x72680` (`rrr`) → JNI `NewStringUTF(env, "4.13.0")` via vtable
+       index 167.
+     - `base+0x7da20`, `base+0x7d520` → no-op void.
+     - `base+0x67f50` → `return 0`.
+   - Once both libs patched → **detach dlopen hooks** (prevents EGL crash).
+
+**After resume (`Java.perform`):**
+
+3. **`System.exit(int)` and `Runtime.exit(int)`** → log stack, return (no-op).
+
+### 7.4 Verification
+
+- App PID stays alive indefinitely.
+- App renders full onboarding UI with functional navigation.
+- No EGL crash; detector log appears from blocked path; no native `exit(1)`;
+  no `doInitV` abort.
+
+---
+
+## 8. Address Index
+
+| Lib | Address | Symbol / Purpose |
+|---|---|---|
+| `libfqvsvgwg.so` | `0x53e10` | `NativeInteractor_doInitV` (jmp → `0x517b0`) |
+| | `0x517b0` | `doInitV` body (emulator checks) |
+| | `0x50f30` | emulator product/fingerprint check → bool |
+| | `0x506d0` | `sys.oem_unlock_allowed` reader |
+| | `0x51ffb` | `call abort` (PLT `0x88fa0`) |
+| `libwueszxzj.so` | `0x72680` | `NativeInteractor_rrr` (19 bytes) |
+| | `0x75600` | detector thread entry |
+| | `0x7da20` | Gum detector; exit at `0x7e052` |
+| | `0x7d520` | Linker detector; exit at `0x7d8ac` |
+| | `0x67f50` | Signal/integrity detector; exit at `0x683d9` |
+| | `0x71780` | `NativeInteractor_dotTextFileHash` |
+| | `0xecad0` | PLT `exit` |
+| | `0xecb00` | PLT `abort` |
+| `libapp.so` | — | `ReleaseAppProtectNativeBridge` JNI |
+| `libsecurity.so` | — | Talsec native (`LIBFRIDAH`) |
+| `libtoolChecker.so` | — | RootBeer native |
