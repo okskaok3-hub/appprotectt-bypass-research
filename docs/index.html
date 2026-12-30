@@ -19,95 +19,62 @@
 }
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.65}
-a{color:var(--accent2);text-decoration:none}
-a:hover{text-decoration:underline}
+a{color:var(--accent2);text-decoration:none}a:hover{text-decoration:underline}
 ::selection{background:var(--accent);color:#fff}
-code{font-family:var(--mono);font-size:.88em;color:#c5b89a;background:var(--surface);padding:.15em .35em;border-radius:3px}
+code{font-family:var(--mono);font-size:.86em;color:#c5b89a;background:var(--surface);padding:.12em .32em;border-radius:3px}
 pre code{background:none;padding:0}
 
-/* NAV */
 .nav{position:sticky;top:0;z-index:50;background:rgba(16,16,18,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
 .nav-inner{max-width:960px;margin:0 auto;padding:.55rem 2rem;display:flex;gap:1.6rem;align-items:center;overflow-x:auto}
 .nav-brand{font-family:var(--mono);font-weight:700;font-size:.85rem;color:var(--text);white-space:nowrap;margin-right:auto;letter-spacing:-.02em}
 .nav a:not(.nav-brand){font-size:.78rem;color:var(--text3);white-space:nowrap;transition:color .15s;font-family:var(--mono);letter-spacing:.02em}
 .nav a:not(.nav-brand):hover,.nav a.active{color:var(--text);text-decoration:none}
-
-/* LAYOUT */
 .wrap{max-width:960px;margin:0 auto;padding:0 2rem}
-section{padding:4rem 0 1.5rem}
+section{padding:3.5rem 0 1.5rem}
 hr.sep{border:0;height:1px;background:var(--border);margin:0}
-
-/* TYPOGRAPHY */
 h1{font-family:var(--mono);font-size:clamp(1.6rem,4.5vw,2.6rem);font-weight:800;letter-spacing:-.04em;line-height:1.1;color:#eee}
-h2{font-family:var(--mono);font-size:1.1rem;font-weight:700;letter-spacing:-.01em;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:1.2rem}
+h2{font-family:var(--mono);font-size:1.1rem;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:1.2rem}
 h3{font-size:.95rem;font-weight:600;margin-bottom:.4rem}
 p{color:var(--text2);margin-bottom:.8rem}
 p strong{color:var(--text)}
-
-/* HEADER */
-.header{padding:5rem 0 3rem;border-bottom:1px solid var(--border)}
-.header p{font-size:1.05rem;max-width:640px;margin-top:1rem;line-height:1.6}
+.header{padding:4.5rem 0 2.5rem;border-bottom:1px solid var(--border)}
+.header p{font-size:1.05rem;max-width:700px;margin-top:1rem;line-height:1.6}
 .header-meta{display:flex;gap:1.5rem;margin-top:1.5rem;flex-wrap:wrap}
 .header-meta span{font-family:var(--mono);font-size:.75rem;color:var(--text3);letter-spacing:.03em}
 .header-meta span b{color:var(--text2);font-weight:600}
-
-/* SEVERITY INLINE */
-.sev{font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.04em;padding:.15em .5em;border-radius:2px;vertical-align:middle}
-.sev-h{color:var(--red);background:var(--red-dim)}
-.sev-m{color:var(--amber);background:var(--amber-dim)}
-.sev-l{color:var(--text3);background:var(--surface2)}
-
-/* VENDOR */
 .vendor-grid{display:grid;grid-template-columns:280px 1fr;gap:2rem;margin-top:1rem}
 .vendor-facts{font-size:.85rem;line-height:2}
 .vendor-facts dt{color:var(--text3);font-family:var(--mono);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;float:left;clear:left;width:90px}
 .vendor-facts dd{margin-left:100px;color:var(--text)}
-.match-table{width:100%;border-collapse:collapse;font-size:.82rem}
-.match-table th{text-align:left;padding:.5rem .6rem;color:var(--text3);font-family:var(--mono);font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--border2)}
-.match-table td{padding:.45rem .6rem;border-bottom:1px solid var(--border);vertical-align:top}
+.match-table,.addr{width:100%;border-collapse:collapse;font-size:.82rem}
+.match-table th,.addr th{text-align:left;padding:.5rem .6rem;color:var(--text3);font-family:var(--mono);font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--border2);font-weight:600}
+.match-table td,.addr td{padding:.45rem .6rem;border-bottom:1px solid var(--border);vertical-align:top}
 .match-table td:last-child{color:var(--teal);font-family:var(--mono);font-size:.75rem;text-align:center;width:28px}
-.match-table tr:last-child td{border-bottom:none}
-
-/* DIAGRAM */
+.match-table tr:last-child td,.addr tr:last-child td{border-bottom:none}
+.addr td{font-family:var(--mono);font-size:.78rem}
+.addr tr:hover td{background:var(--surface)}
+.addr .lib{color:var(--accent2)}.addr .act{color:var(--teal)}
 .diagram{overflow-x:auto;margin:1rem 0 0;padding:1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:6px}
 .diagram svg{display:block;margin:0 auto}
-
-/* LAYERS */
-.layer{display:grid;grid-template-columns:2.5rem 1fr;gap:.8rem;padding:1rem 0;border-bottom:1px solid var(--border)}
+.layer{display:grid;grid-template-columns:2.5rem 1fr;gap:.8rem;padding:1.2rem 0;border-bottom:1px solid var(--border)}
 .layer:last-child{border-bottom:none}
 .layer-num{font-family:var(--mono);font-size:1.4rem;font-weight:800;color:var(--border2);line-height:1}
 .layer-lib{font-family:var(--mono);font-size:.78rem;color:var(--accent2)}
-.layer p{margin-bottom:0;font-size:.88rem}
+.layer p{margin-bottom:.4rem;font-size:.88rem}
 .layer-why{margin-top:.5rem;font-size:.82rem;color:var(--text3);border-left:2px solid var(--teal);padding-left:.8rem}
 .layer-why strong{color:var(--teal);font-weight:600}
-
-/* FINDINGS */
-.finding{padding:.8rem 0;border-bottom:1px solid var(--border)}
-.finding:last-child{border-bottom:none}
-.finding-row{display:flex;align-items:baseline;gap:.6rem}
-.finding-id{font-family:var(--mono);font-size:.72rem;color:var(--text3);min-width:30px}
-.finding p{margin:0;font-size:.88rem;color:var(--text2)}
-.finding p strong{color:var(--text)}
-
-/* TERMINAL CODE */
 .term{background:#0a0a0c;border:1px solid var(--border);border-radius:5px;overflow:hidden;margin:1rem 0}
 .term-bar{display:flex;align-items:center;gap:.5rem;padding:.4rem .8rem;background:var(--surface);border-bottom:1px solid var(--border);font-family:var(--mono);font-size:.7rem;color:var(--text3)}
 .term-dots{display:flex;gap:5px}
 .term-dots i{width:9px;height:9px;border-radius:50%;background:var(--border2);display:block}
 .term-title{margin-left:.5rem}
-.term pre{margin:0;padding:.8rem 1rem;overflow-x:auto;font-family:var(--mono);font-size:.8rem;line-height:1.6;color:#a09880}
+.term pre{margin:0;padding:.8rem 1rem;overflow-x:auto;font-family:var(--mono);font-size:.78rem;line-height:1.6;color:#a09880}
 .term .kw{color:#cc7a5a}.term .fn{color:#b8a0d0}.term .str{color:#8ab89a}
-.term .num{color:#8ab8d0}.term .cm{color:#555;font-style:italic}.term .op{color:#cc7a5a}
-
-/* ADDR TABLE */
-.addr{width:100%;border-collapse:collapse;font-size:.8rem;margin:.5rem 0}
-.addr th{text-align:left;padding:.4rem .6rem;color:var(--text3);font-family:var(--mono);font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;border-bottom:1px solid var(--border2);font-weight:600}
-.addr td{padding:.35rem .6rem;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:.78rem}
-.addr tr:hover td{background:var(--surface)}
-.addr .lib{color:var(--accent2)}
-.addr .act{color:var(--teal)}
-
-/* TOOLS */
+.term .num{color:#8ab8d0}.term .cm{color:#555;font-style:italic}.term .ty{color:#c9a06a}
+.phase{margin-bottom:2rem}
+.phase-title{font-family:var(--mono);font-size:.82rem;color:var(--accent);margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
+.phase-title::before{content:'';width:16px;height:1px;background:var(--accent)}
+.phase p{font-size:.88rem;margin-bottom:.6rem}
 .tool-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:0;margin:.5rem 0}
 .tool-item{padding:.7rem 0;border-bottom:1px solid var(--border)}
 .tool-item:nth-child(odd){padding-right:1.5rem}
@@ -115,58 +82,69 @@ p strong{color:var(--text)}
 .tool-name{font-family:var(--mono);font-size:.82rem;font-weight:700;color:var(--text)}
 .tool-ver{font-size:.72rem;color:var(--text3);margin-left:.4rem}
 .tool-desc{font-size:.8rem;color:var(--text2);margin-top:.15rem;line-height:1.5}
-
-/* PHASE STEPS */
-.phase{margin-bottom:2rem}
-.phase-title{font-family:var(--mono);font-size:.82rem;color:var(--accent);margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
-.phase-title::before{content:'';width:16px;height:1px;background:var(--accent)}
-.phase p{font-size:.88rem;margin-bottom:.6rem}
-
-/* FOOTER */
+.note{font-size:.82rem;color:var(--text3);padding:.6rem .8rem;border-left:2px solid var(--amber);margin:1rem 0;background:var(--amber-dim)}
+.note strong{color:var(--amber)}
+.arrow{color:var(--teal);font-family:var(--mono)}
 footer{border-top:1px solid var(--border);padding:2rem 0;text-align:center;font-family:var(--mono);font-size:.72rem;color:var(--text3);letter-spacing:.03em}
-
 @media(max-width:700px){
   .wrap{padding:0 1.2rem}
   .vendor-grid{grid-template-columns:1fr}
   .header{padding:3rem 0 2rem}
   section{padding:2.5rem 0 1rem}
   .tool-item:nth-child(even){padding-left:0;border-left:none}
-  .layer{grid-template-columns:1fr}
-  .layer-num{display:none}
+  .layer{grid-template-columns:1fr}.layer-num{display:none}
   .header-meta{flex-direction:column;gap:.4rem}
 }
 </style>
 </head>
 <body>
 
-<nav class="nav">
-<div class="nav-inner">
+<nav class="nav"><div class="nav-inner">
   <a href="#" class="nav-brand">appprotectt//research</a>
+  <a href="#target">target</a>
   <a href="#vendor">vendor</a>
   <a href="#arch">architecture</a>
   <a href="#layers">layers</a>
   <a href="#bypass">bypass</a>
+  <a href="#script">full script</a>
   <a href="#addrs">addresses</a>
   <a href="#tools">tools</a>
-</div>
-</nav>
+</div></nav>
 
-<header class="header">
-<div class="wrap">
+<!-- HEADER -->
+<header class="header"><div class="wrap">
   <h1>Defeating AppProtectt</h1>
-  <p>Complete teardown of a commercial 5-layer Android RASP SDK and the single Frida script that beats all of them. No zero-days. No custom exploits. Just <code>Interceptor.replace</code> and two <code>setprop</code> commands.</p>
+  <p>Reverse engineering a commercial 5-layer Android RASP SDK protecting a production fintech app — from jadx decompilation through zword native analysis to a working Frida bypass that defeats every protection layer with a single script.</p>
   <div class="header-meta">
-    <span><b>Target</b> AppProtectt SDK v4.13.0</span>
-    <span><b>Tool</b> Frida 16.7.19</span>
-    <span><b>Env</b> Android 13 / API 33 x86_64</span>
-    <span><b>Findings</b> 1 High · 4 Medium · 1 Low</span>
+    <span><b>APK</b> Aspora v9.0.27 (versionCode 927)</span>
+    <span><b>SDK</b> AppProtectt v4.13.0</span>
+    <span><b>Tool</b> Frida 16.7.19 · zword · jadx</span>
+    <span><b>Env</b> Android 13 / API 33 x86_64 rooted emulator</span>
   </div>
-</div>
-</header>
+</div></header>
+
+<!-- TARGET -->
+<section id="target"><div class="wrap">
+  <h2>Target Application</h2>
+  <p><strong>Aspora</strong> (<code>tech.vance.app</code>) is a UK FCA-regulated fintech app for remittances to India, published by Real Transfer Limited on Google Play. The APK is delivered as split APKs: <code>base.apk</code>, <code>split_en.apk</code>, <code>split_x86_64.apk</code>, <code>split_xxhdpi.apk</code>. The native protection libraries live inside <code>split_x86_64.apk</code>, loaded directly from the APK file (16 KB aligned, uncompressed) — not extracted to disk.</p>
+
+  <p>The app integrates <strong>AppProtectt</strong> as its primary anti-tamper SDK, with package namespace <code>ai.protectt.app.security.*</code> and three obfuscated native libraries: <code>libfqvsvgwg.so</code> (emulator detection), <code>libwueszxzj.so</code> (hook/root/frida detection + integrity), and <code>libapp.so</code> (JNI bridge). Two additional third-party SDKs — <strong>Talsec</strong> and <strong>RootBeer</strong> (via Sumsub KYC) — provide supplementary detection.</p>
+
+  <p>The protection initializes during <code>Application.onCreate</code> via Hilt dependency injection:</p>
+  <div class="term"><div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><span class="term-title">jadx — tech.vance.app.startup.AppProtectInitializer</span></div>
+<pre><code>VanceApp.onCreate()
+  → AppProtectInitializer.create(context)
+    → ReleaseAppProtectRuntime.initialize(application, deviceDetails)
+      → nativeBridge.ensureLibraryLoaded()   <span class="cm">// System.loadLibrary("app")</span>
+      → nativeBridge.createClientInfo(<span class="str">"prod"</span>, <span class="num">927</span>, <span class="str">"9.0.27"</span>)
+      → <span class="kw">new</span> C44908b(app).m51358a(<span class="str">"SplashScreen"</span>, ..., <span class="str">"release"</span>, <span class="str">"prod"</span>, <span class="str">"2026-12-17 08:51:23"</span>)
+        → C44913g.m51385m(...)                <span class="cm">// the gatekeeper</span></code></pre>
+  </div>
+</div></section>
+<hr class="sep">
 
 <!-- VENDOR -->
-<section id="vendor">
-<div class="wrap">
+<section id="vendor"><div class="wrap">
   <h2>Vendor</h2>
   <div class="vendor-grid">
     <div>
@@ -182,7 +160,7 @@ footer{border-top:1px solid var(--border);padding:2rem 0;text-align:center;font-
       </dl>
     </div>
     <div>
-      <p style="font-size:.85rem;margin-bottom:.8rem">Every marketed feature was found and confirmed in the reversed binary. Package namespace <code>ai.protectt.*</code> maps directly to the company domain.</p>
+      <p style="font-size:.85rem;margin-bottom:.8rem">Every marketed feature was confirmed in the reversed binary. Package namespace <code>ai.protectt.*</code> maps directly to the company domain.</p>
       <table class="match-table">
         <thead><tr><th>Marketed</th><th>Reversed</th><th></th></tr></thead>
         <tbody>
@@ -197,13 +175,11 @@ footer{border-top:1px solid var(--border);padding:2rem 0;text-align:center;font-
       </table>
     </div>
   </div>
-</div>
-</section>
+</div></section>
 <hr class="sep">
 
-<!-- ARCHITECTURE -->
-<section id="arch">
-<div class="wrap">
+<!-- ARCHITECTURE DIAGRAM -->
+<section id="arch"><div class="wrap">
   <h2>Protection Architecture</h2>
   <p>Defense-in-depth across native and Java layers. Every check terminates the process on failure — but every termination path is client-side.</p>
   <div class="diagram">
@@ -213,270 +189,487 @@ footer{border-top:1px solid var(--border);padding:2rem 0;text-align:center;font-
         <marker id="ar" viewBox="0 0 10 7" refX="9" refY="3.5" markerWidth="7" markerHeight="5" orient="auto"><path d="M0 0L10 3.5 0 7z" fill="#c54040"/></marker>
         <marker id="ag" viewBox="0 0 10 7" refX="9" refY="3.5" markerWidth="7" markerHeight="5" orient="auto"><path d="M0 0L10 3.5 0 7z" fill="#3d9b8f"/></marker>
       </defs>
-
-      <!-- top row: startup chain -->
       <rect x="20" y="20" width="120" height="40" rx="4" fill="none" stroke="#333336"/>
       <text x="80" y="44" text-anchor="middle" fill="#8a8780" font-family="ui-monospace,monospace" font-size="11">App.onCreate</text>
-
       <line x1="140" y1="40" x2="180" y2="40" stroke="#5a5854" marker-end="url(#a)"/>
-
       <rect x="182" y="20" width="150" height="40" rx="4" fill="none" stroke="#c9553d"/>
       <text x="257" y="38" text-anchor="middle" fill="#c9553d" font-family="ui-monospace,monospace" font-size="10" font-weight="700">AppProtectt Init</text>
       <text x="257" y="52" text-anchor="middle" fill="#5a5854" font-family="ui-monospace,monospace" font-size="9">NativeInteractor</text>
-
       <line x1="332" y1="40" x2="362" y2="40" stroke="#5a5854" marker-end="url(#a)"/>
       <text x="395" y="37" text-anchor="middle" fill="#5a5854" font-family="ui-monospace,monospace" font-size="9">FLAG_DEBUGGABLE?</text>
       <text x="395" y="49" text-anchor="middle" fill="#8a8780" font-family="ui-monospace,monospace" font-size="9">if set → skip all</text>
-
-      <!-- layer boxes row -->
       <line x1="257" y1="60" x2="257" y2="90" stroke="#5a5854" marker-end="url(#a)"/>
-
-      <!-- L1 -->
       <rect x="20" y="92" width="190" height="58" rx="4" fill="var(--surface)" stroke="#b8860b" stroke-width="1.5"/>
       <text x="30" y="112" fill="#b8860b" font-family="ui-monospace,monospace" font-size="9" font-weight="700">L1 EMULATOR DETECT</text>
       <text x="30" y="126" fill="#8a8780" font-family="ui-monospace,monospace" font-size="9">libfqvsvgwg.so → doInitV()</text>
       <text x="30" y="140" fill="#5a5854" font-family="ui-monospace,monospace" font-size="8.5">Build.radio, sys.oem_unlock, ro.product</text>
-
-      <!-- L2 -->
       <rect x="230" y="92" width="190" height="58" rx="4" fill="var(--surface)" stroke="#b8860b" stroke-width="1.5"/>
       <text x="240" y="112" fill="#b8860b" font-family="ui-monospace,monospace" font-size="9" font-weight="700">L2 INTEGRITY GATE</text>
       <text x="240" y="126" fill="#8a8780" font-family="ui-monospace,monospace" font-size="9">checkManager() → rrr()</text>
       <text x="240" y="140" fill="#5a5854" font-family="ui-monospace,monospace" font-size="8.5">must return "4.13.0" or crash</text>
-
-      <!-- L3 -->
       <rect x="440" y="92" width="190" height="58" rx="4" fill="var(--surface)" stroke="#b8860b" stroke-width="1.5"/>
       <text x="450" y="112" fill="#b8860b" font-family="ui-monospace,monospace" font-size="9" font-weight="700">L3 DETECTOR THREADS</text>
       <text x="450" y="126" fill="#8a8780" font-family="ui-monospace,monospace" font-size="9">libwueszxzj.so pthreads</text>
       <text x="450" y="140" fill="#5a5854" font-family="ui-monospace,monospace" font-size="8.5">Gum + linker + signal → exit(1)</text>
-
-      <!-- L4 -->
       <rect x="650" y="92" width="210" height="58" rx="4" fill="var(--surface)" stroke="#b8860b" stroke-width="1.5"/>
       <text x="660" y="112" fill="#b8860b" font-family="ui-monospace,monospace" font-size="9" font-weight="700">L4 JAVA RULE ENGINE</text>
       <text x="660" y="126" fill="#8a8780" font-family="ui-monospace,monospace" font-size="9">NativeInteractor getters</text>
       <text x="660" y="140" fill="#5a5854" font-family="ui-monospace,monospace" font-size="8.5">rules 47/250/1036 → System.exit(0)</text>
-
-      <!-- arrows between layers -->
       <line x1="210" y1="121" x2="230" y2="121" stroke="#5a5854" marker-end="url(#a)"/>
       <line x1="420" y1="121" x2="440" y2="121" stroke="#5a5854" marker-end="url(#a)"/>
       <line x1="630" y1="121" x2="650" y2="121" stroke="#5a5854" marker-end="url(#a)"/>
-
-      <!-- failure paths (red, down) -->
       <line x1="115" y1="150" x2="115" y2="186" stroke="#c54040" stroke-dasharray="3,3" marker-end="url(#ar)"/>
       <text x="115" y="200" text-anchor="middle" fill="#c54040" font-family="ui-monospace,monospace" font-size="8.5" font-weight="600">SIGABRT</text>
-
       <line x1="325" y1="150" x2="325" y2="186" stroke="#c54040" stroke-dasharray="3,3" marker-end="url(#ar)"/>
       <text x="325" y="200" text-anchor="middle" fill="#c54040" font-family="ui-monospace,monospace" font-size="8.5" font-weight="600">random crash ×12</text>
-
       <line x1="535" y1="150" x2="535" y2="186" stroke="#c54040" stroke-dasharray="3,3" marker-end="url(#ar)"/>
       <text x="535" y="200" text-anchor="middle" fill="#c54040" font-family="ui-monospace,monospace" font-size="8.5" font-weight="600">exit(1)</text>
-
       <line x1="755" y1="150" x2="755" y2="186" stroke="#c54040" stroke-dasharray="3,3" marker-end="url(#ar)"/>
       <text x="755" y="200" text-anchor="middle" fill="#c54040" font-family="ui-monospace,monospace" font-size="8.5" font-weight="600">System.exit(0)</text>
-
-      <!-- L5 third-party -->
       <rect x="230" y="230" width="400" height="50" rx="4" fill="var(--surface)" stroke="#5a5854"/>
       <text x="240" y="250" fill="#5a5854" font-family="ui-monospace,monospace" font-size="9" font-weight="700">L5 THIRD-PARTY</text>
       <text x="240" y="264" fill="#5a5854" font-family="ui-monospace,monospace" font-size="8.5">Talsec (libsecurity.so) · RootBeer (libtoolChecker.so via Sumsub KYC)</text>
       <line x1="430" y1="210" x2="430" y2="230" stroke="#5a5854" marker-end="url(#a)"/>
-
-      <!-- BYPASS overlay -->
       <rect x="20" y="310" width="840" height="110" rx="5" fill="none" stroke="#3d9b8f" stroke-dasharray="5,4"/>
       <text x="440" y="335" text-anchor="middle" fill="#3d9b8f" font-family="ui-monospace,monospace" font-size="10" font-weight="700" letter-spacing=".1em">FRIDA BYPASS — ONE SCRIPT</text>
-
       <text x="115" y="360" text-anchor="middle" fill="#8a8780" font-family="ui-monospace,monospace" font-size="8.5">sub_50f30</text>
       <text x="115" y="374" text-anchor="middle" fill="#3d9b8f" font-family="ui-monospace,monospace" font-size="8">→ return 0</text>
       <line x1="115" y1="310" x2="115" y2="275" stroke="#3d9b8f" stroke-dasharray="3,3" marker-end="url(#ag)" opacity=".5"/>
-
       <text x="325" y="360" text-anchor="middle" fill="#8a8780" font-family="ui-monospace,monospace" font-size="8.5">rrr()</text>
       <text x="325" y="374" text-anchor="middle" fill="#3d9b8f" font-family="ui-monospace,monospace" font-size="8">→ "4.13.0"</text>
       <line x1="325" y1="310" x2="325" y2="275" stroke="#3d9b8f" stroke-dasharray="3,3" marker-end="url(#ag)" opacity=".5"/>
-
       <text x="535" y="360" text-anchor="middle" fill="#8a8780" font-family="ui-monospace,monospace" font-size="8.5">pthread_create</text>
       <text x="535" y="374" text-anchor="middle" fill="#3d9b8f" font-family="ui-monospace,monospace" font-size="8">→ dummy thread</text>
       <line x1="535" y1="310" x2="535" y2="275" stroke="#3d9b8f" stroke-dasharray="3,3" marker-end="url(#ag)" opacity=".5"/>
-
       <text x="755" y="360" text-anchor="middle" fill="#8a8780" font-family="ui-monospace,monospace" font-size="8.5">System.exit</text>
       <text x="755" y="374" text-anchor="middle" fill="#3d9b8f" font-family="ui-monospace,monospace" font-size="8">→ no-op</text>
       <line x1="755" y1="310" x2="755" y2="275" stroke="#3d9b8f" stroke-dasharray="3,3" marker-end="url(#ag)" opacity=".5"/>
-
       <text x="440" y="405" text-anchor="middle" fill="#5a5854" font-family="ui-monospace,monospace" font-size="8">+ detach dlopen hooks after both libs patched (prevents EGL crash)</text>
     </svg>
   </div>
-</div>
-</section>
+</div></section>
 <hr class="sep">
 
-<!-- LAYERS -->
-<section id="layers">
-<div class="wrap">
-  <h2>Five Protection Layers</h2>
+<!-- LAYERS WITH REAL CODE -->
+<section id="layers"><div class="wrap">
+  <h2>Five Protection Layers — The Actual Code</h2>
 
-  <div class="layer">
-    <div class="layer-num">1</div>
-    <div>
-      <h3>Native Emulator Detection <span class="layer-lib">libfqvsvgwg.so</span></h3>
-      <p><code>doInitV()</code> at <code>0x517b0</code> reads system properties and <code>Build.getRadioVersion()</code> to fingerprint the environment. Emulator match → <code>abort()</code> → <code>SIGABRT</code>. Checks: <code>sys.oem_unlock_allowed</code>, <code>sys.usb.configfs</code>, <code>ro.product.brand/device/fingerprint</code>, radio version against a hardcoded list.</p>
-      <div class="layer-why"><strong>Bypass:</strong> <code>setprop sys.oem_unlock_allowed 1</code> + <code>setprop sys.usb.configfs 1</code>, then <code>Interceptor.replace(base+0x50f30, return_0)</code>. All checked properties are world-writable.</div>
-    </div>
-  </div>
+  <!-- L1 -->
+  <div class="layer"><div class="layer-num">1</div><div>
+    <h3>Native Emulator Detection <span class="layer-lib">libfqvsvgwg.so</span></h3>
+    <p>The JNI entry <code>Java_klo_yui_bnm_NativeInteractor_doInitV</code> at <code>0x53e10</code> is a 5-byte <code>jmp</code> to <code>sub_517b0</code>. Here's what zword decompiled from the native binary:</p>
+    <div class="term"><div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><span class="term-title">zword decompilation — sub_517b0 (doInitV body) — libfqvsvgwg.so</span></div>
+<pre><code><span class="ty">uint64_t</span> <span class="fn">sub_517b0</span>(<span class="ty">uint64_t</span> *rdi) {
+    <span class="cm">// Step 1: Get Build.getRadioVersion() via JNI</span>
+    <span class="ty">uint64_t</span> v1 = (**(rdi + <span class="num">0x30</span>))(rdi, <span class="str">"android/os/Build"</span>);
+    <span class="ty">uint64_t</span> v2 = (**(rdi + <span class="num">0x388</span>))(rdi, v1,
+        <span class="str">"getRadioVersion"</span>, <span class="str">"()Ljava/lang/String;"</span>);
+    <span class="ty">uint64_t</span> v3 = sub_35bd0(rdi, v1, v2);  <span class="cm">// call static method</span>
 
-  <div class="layer">
-    <div class="layer-num">2</div>
-    <div>
-      <h3>Version-Gated Integrity Check <span class="layer-lib">rrr()</span></h3>
-      <p><code>checkManager()</code> calls native <code>rrr()</code> which must return <code>"4.13.0"</code>. Mismatch triggers <code>Random.nextInt(0,12)</code> selecting among: <code>System.exit(1)</code>, OOM loop, <code>RuntimeException</code>, divide-by-zero, null deref, illegal instruction — 12 crash paths designed to look non-deterministic.</p>
-      <div class="layer-why"><strong>Bypass:</strong> Replace <code>rrr()</code> at <code>0x72680</code> with a NativeCallback that calls <code>JNIEnv→NewStringUTF(env, "4.13.0")</code> via vtable index 167. 19 bytes of function, one hook.</div>
-    </div>
-  </div>
+    <span class="cm">// Step 2: Check sys.oem_unlock_allowed</span>
+    sub_506d0(buf);  <span class="cm">// returns "NOT GETTING" if unset, else "TRUE"/"FALSE"</span>
 
-  <div class="layer">
-    <div class="layer-num">3</div>
-    <div>
-      <h3>Background Detector Threads <span class="layer-lib">libwueszxzj.so</span></h3>
-      <p>Three functions scan for instrumentation artifacts, spawned as pthreads during <code>JNI_OnLoad</code>:</p>
-      <p style="margin:.4rem 0;font-family:var(--mono);font-size:.82rem;color:var(--text3)">
-        <code>sub_7da20</code> Frida Gum &nbsp;·&nbsp; <code>sub_7d520</code> linker/injected libs &nbsp;·&nbsp; <code>sub_67f50</code> signal handlers
-      </p>
-      <p>All three converge on <code>exit(1)</code>. String decoder <code>sub_68980</code> decodes obfuscated paths to scan.</p>
-      <div class="layer-why"><strong>Bypass:</strong> Hook <code>pthread_create</code> before resume. If <code>start_routine</code> falls within <code>libwueszxzj</code> range (<code>base..base+0xef000</code>), swap in a dummy returning NULL. No watchdog detects their absence.</div>
-    </div>
-  </div>
+    <span class="cm">// Step 3: Read SDK version</span>
+    __system_property_get(<span class="str">"ro.build.version.sdk"</span>, buf2);
 
-  <div class="layer">
-    <div class="layer-num">4</div>
-    <div>
-      <h3>Java Rule Engine <span class="layer-lib">NativeInteractor</span></h3>
-      <p>Detection getters (<code>getDetectIsFridaRunning</code>, <code>isMagiskMountPathIdentify</code>, <code>rootOemFromNDK</code>, <code>sessionVerify</code>, etc.) feed results to <code>ReleaseAppProtectRuntime</code>. Server sends rules; on match (e.g. <code>ruleid 1036 && sessionVerify() != "failed"</code>), the coroutine <code>Uy.v.invokeSuspend</code> calls <code>System.exit(0)</code>.</p>
-      <div class="layer-why"><strong>Bypass:</strong> Hook <code>System.exit(int)</code> and <code>Runtime.exit(int)</code> as no-ops in <code>Java.perform</code>. Two lines.</div>
-    </div>
-  </div>
+    <span class="cm">// Step 4: Read USB configfs</span>
+    __system_property_get(<span class="str">"sys.usb.configfs"</span>, buf3);
 
-  <div class="layer">
-    <div class="layer-num">5</div>
-    <div>
-      <h3>Third-Party SDKs <span class="layer-lib">Talsec + RootBeer</span></h3>
-      <p>Talsec RASP (<code>libsecurity.so</code>, string <code>LIBFRIDAH</code>) and RootBeer (<code>libtoolChecker.so</code>, bundled via Sumsub KYC SDK) provide independent detection. Both ultimately report through the same <code>System.exit</code> termination path — already hooked.</p>
-      <div class="layer-why"><strong>Bypass:</strong> Covered by the System.exit hook. Same kill path, same no-op.</div>
+    <span class="cm">// Step 5: Emulator fingerprint check</span>
+    <span class="kw">if</span> ((<span class="ty">uint8_t</span>)<span class="fn">sub_50f30</span>(?) != <span class="num">0</span>) {   <span class="cm">// ← THE KILL FUNCTION</span>
+        <span class="fn">abort</span>();                         <span class="cm">// SIGABRT → app dies</span>
+    }
+
+    <span class="cm">// Step 6: Cross-check radio + "NOT GETTING" + configfs</span>
+    <span class="kw">if</span> (memcmp(oem_buf, <span class="str">"NOT GETTING"</span>, len) == <span class="num">0</span>) {
+        <span class="fn">abort</span>();  <span class="cm">// also dies if oem_unlock is unset on emulator</span>
+    }
+}</code></pre>
     </div>
-  </div>
-</div>
-</section>
+    <p><code>sub_50f30</code> reads <code>ro.product.brand</code>, <code>ro.product.device</code>, <code>ro.build.fingerprint</code> and matches against known emulator values. But the gatekeeper java code reveals a shortcut:</p>
+    <div class="term"><div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><span class="term-title">jadx — p2273n.C44913g.m51385m() — the debuggable escape hatch</span></div>
+<pre><code><span class="cm">// If the app is debuggable, skip ALL native protection</span>
+Application app = <span class="kw">this</span>.f128288a;
+<span class="kw">if</span> ((app.getApplicationInfo().flags & <span class="num">2</span>) != <span class="num">0</span>) {   <span class="cm">// FLAG_DEBUGGABLE</span>
+    f128253e = app.getApplicationInfo().flags & <span class="num">2</span>;
+    f128251d = <span class="kw">true</span>;                                  <span class="cm">// skip!</span>
+} <span class="kw">else</span> {
+    f128251d = <span class="kw">false</span>;
+    NativeInteractor.INSTANCE.strV25();              <span class="cm">// → doInitV()</span>
+}
+<span class="kw">new</span> Timer().schedule(<span class="kw">new</span> C44742l(<span class="kw">this</span>, <span class="num">1</span>), <span class="num">3000</span>L);</code></pre>
+    </div>
+    <div class="layer-why"><strong>Bypass:</strong> <code>setprop sys.oem_unlock_allowed 1</code> + <code>setprop sys.usb.configfs 1</code> so <code>sub_506d0</code> returns <code>"TRUE"</code> instead of <code>"NOT GETTING"</code>. Then <code>Interceptor.replace(base+0x50f30, return_0)</code> to kill the fingerprint check. The emulator-detection function completes without calling <code>abort()</code>.</div>
+  </div></div>
+
+  <!-- L2 -->
+  <div class="layer"><div class="layer-num">2</div><div>
+    <h3>Version-Gated Integrity Check <span class="layer-lib">rrr()</span></h3>
+    <p>When the native libraries load, <code>NativeInteractor</code>'s static initializer calls <code>checkManager()</code>. Here's the actual decompiled Java:</p>
+    <div class="term"><div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><span class="term-title">jadx — klo.yui.bnm.NativeInteractor.checkManager()</span></div>
+<pre><code><span class="kw">public final void</span> <span class="fn">checkManager</span>() {
+    String str;
+    <span class="kw">try</span> { str = <span class="fn">rrr</span>(); }                       <span class="cm">// native call → libwueszxzj.so:0x72680</span>
+    <span class="kw">catch</span> (UnsatisfiedLinkError e) { str = <span class="str">"not_defined"</span>; }
+
+    <span class="kw">if</span> (Intrinsics.areEqual(str, <span class="str">"4.13.0"</span>))   <span class="cm">// ← THE MAGIC STRING</span>
+        <span class="kw">return</span>;                                <span class="cm">// only way to survive</span>
+
+    <span class="cm">// 12 randomized crash paths to confuse debuggers:</span>
+    <span class="kw">switch</span> (Random.INSTANCE.nextInt(<span class="num">0</span>, <span class="num">12</span>)) {
+        <span class="kw">case</span> <span class="num">0</span>: <span class="kw">int</span> i = <span class="kw">new int</span>[]{<span class="num">1,2,3,4,5</span>}[<span class="num">1000000</span>]; <span class="kw">return</span>;  <span class="cm">// ArrayIndexOOB</span>
+        <span class="kw">case</span> <span class="num">1</span>: <span class="kw">int</span> x = <span class="num">10</span> / <span class="num">0</span>; <span class="kw">return</span>;                      <span class="cm">// ArithmeticException</span>
+        <span class="kw">case</span> <span class="num">2</span>: <span class="kw">throw null</span>;                                   <span class="cm">// NullPointerException</span>
+        <span class="kw">case</span> <span class="num">3</span>: System.exit(<span class="num">1</span>); <span class="kw">throw new</span> RuntimeException(); <span class="cm">// direct kill</span>
+        <span class="kw">case</span> <span class="num">5</span>: <span class="kw">while</span>(<span class="kw">true</span>) { <span class="kw">new</span> ArrayList().add(           <span class="cm">// OOM bomb</span>
+                     <span class="kw">new byte</span>[<span class="num">16384</span>]); }
+        <span class="kw">case</span> <span class="num">8</span>: Thread.sleep(<span class="num">100</span>);                             <span class="cm">// delayed crash</span>
+                <span class="kw">throw new</span> RuntimeException(<span class="str">"Thread termination fallback"</span>);
+        <span class="kw">case</span> <span class="num">10</span>: System.loadLibrary(<span class="str">"nonexistent_library"</span>);   <span class="cm">// UnsatisfiedLinkError</span>
+        <span class="kw">default</span>: <span class="kw">throw new</span> RuntimeException(<span class="str">"Default crash"</span>);
+    }
+}</code></pre>
+    </div>
+    <p>The native function <code>rrr()</code> at offset <code>0x72680</code> in <code>libwueszxzj.so</code> is only 19 bytes — a tiny JNI function that returns a version string.</p>
+    <div class="layer-why"><strong>Bypass:</strong> Replace <code>rrr()</code> with a NativeCallback that calls <code>JNIEnv→NewStringUTF(env, "4.13.0")</code> via vtable index 167 (offset <code>0x538</code> in JNIEnv function table). The checkManager gate is satisfied; none of the 12 crash paths are reached.</div>
+  </div></div>
+
+  <!-- L3 -->
+  <div class="layer"><div class="layer-num">3</div><div>
+    <h3>Background Detector Threads <span class="layer-lib">libwueszxzj.so</span></h3>
+    <p>During <code>JNI_OnLoad</code>, <code>libwueszxzj.so</code> spawns pthreads that scan for instrumentation. Here's the Frida Gum detector as decompiled by zword:</p>
+    <div class="term"><div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><span class="term-title">zword decompilation — sub_7da20 (Gum detector) — libwueszxzj.so</span></div>
+<pre><code><span class="kw">void</span> <span class="fn">sub_7da20</span>() {
+    <span class="cm">// Decode obfuscated path: "/rtqe/ugnh/vcum==" → something like "/proc/self/maps"</span>
+    DIR *v1 = opendir(<span class="fn">sub_68980</span>(<span class="str">"/rtqe/ugnh/vcum=="</span>));
+
+    <span class="kw">if</span> (v1 == <span class="num">0</span>) {
+        <span class="cm">// No directory → try secondary checks</span>
+        <span class="kw">if</span> ((<span class="ty">uint8_t</span>)<span class="fn">sub_725f0</span>(?) != <span class="num">0</span>) {         <span class="cm">// Gum library detected</span>
+            __android_log_print(<span class="num">4</span>, <span class="str">"AppProtectt"</span>, <span class="str">"G-M..1.1"</span>);
+            <span class="fn">sub_6d370</span>(<span class="str">"gum"</span>);                    <span class="cm">// log detection type</span>
+            <span class="fn">exit</span>(<span class="num">1</span>);                               <span class="cm">// ← KILL</span>
+        }
+        <span class="kw">if</span> ((<span class="ty">uint8_t</span>)<span class="fn">sub_69000</span>(<span class="fn">sub_68980</span>(<span class="str">"qrgpfkt=="</span>)) != <span class="num">0</span>) {
+            __android_log_print(<span class="num">4</span>, <span class="str">"AppProtectt"</span>, <span class="str">"G-M..1.1"</span>);
+            <span class="fn">sub_6d370</span>(<span class="str">"gum"</span>);
+            <span class="fn">exit</span>(<span class="num">1</span>);                               <span class="cm">// ← KILL</span>
+        }
+        <span class="cm">// Last resort: check global flag, set "LEO", trigger breakpoint</span>
+        <span class="kw">if</span> (strcmp(g_ff360, <span class="str">"not found"</span>) == <span class="num">0</span>) {
+            g_ff360 = <span class="str">"LEO"</span>;
+            <span class="fn">sub_6d370</span>(<span class="str">"gum"</span>);
+            __x86_system_breakpoint();              <span class="cm">// int3 → SIGTRAP</span>
+            __trap();
+        }
+    }
+    <span class="cm">// ... also scans directory entries looking for frida artifacts</span>
+}</code></pre>
+    </div>
+    <p>Three functions form the detection core — all share the same <code>exit(1)</code> kill pattern:</p>
+    <p style="margin:.4rem 0;font-family:var(--mono);font-size:.82rem;color:var(--text3)">
+      <code>sub_7da20</code> Frida Gum (exit at <code>0x7e052</code>) · <code>sub_7d520</code> linker/injected libs (exit at <code>0x7d8ac</code>) · <code>sub_67f50</code> signal handlers (exit at <code>0x683d9</code>)
+    </p>
+    <p>Thread entry at <code>0x75600</code> calls both <code>sub_7da20</code> and <code>sub_7d520</code>. String decoder <code>sub_68980</code> uses base64-like encoding for obfuscated paths.</p>
+    <div class="layer-why"><strong>Bypass:</strong> Hook <code>pthread_create</code> at script load (before <code>device.resume()</code>). Check if <code>start_routine</code> falls within <code>libwueszxzj</code>'s address range (<code>base..base+0xef000</code> from <code>/proc/self/maps</code>). If yes, substitute a dummy <code>NativeCallback</code> returning NULL. Both detector threads are blocked before executing. No watchdog detects their absence.</div>
+  </div></div>
+
+  <!-- L4 -->
+  <div class="layer"><div class="layer-num">4</div><div>
+    <h3>Java Rule Engine <span class="layer-lib">NativeInteractor</span></h3>
+    <p>The Java class <code>klo.yui.bnm.NativeInteractor</code> exposes detection getters that report to a server-side rules engine:</p>
+    <div class="term"><div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><span class="term-title">jadx — NativeInteractor detection getters (partial list)</span></div>
+<pre><code>getDetectIsFridaRunning() → str1000()     <span class="cm">// must equal getStrF1() sentinel</span>
+getFridaSoLoadedFlag()    → str1003()     <span class="cm">// expected: "G"</span>
+isMagiskMountPathIdentify() → iMP()       <span class="cm">// expected: false</span>
+rootOemFromNDK()          → getOE()       <span class="cm">// expected: not "NOT GETTING"</span>
+checkEmulatorUsb()        → getEmuUsb()   <span class="cm">// expected: not "[sys.usb.configfs]: [0]"</span>
+suPaths()                 → getSP()       <span class="cm">// expected: empty</span>
+sessionVerify()           → str1004()     <span class="cm">// "failed" avoids block rule</span>
+appInteg007(ctx)          → getAI007()    <span class="cm">// non-empty non-"null"</span></code></pre>
+    </div>
+    <p>The exit coroutine <code>Uy.v.invokeSuspend</code> calls <code>System.exit(0)</code> on the main thread when rule conditions match (e.g. <code>ruleid == 1036 && sessionVerify() != "failed"</code>).</p>
+    <div class="layer-why"><strong>Bypass:</strong> Hook <code>System.exit(int)</code> and <code>Runtime.exit(int)</code> as no-ops in <code>Java.perform</code>. Two lines. All Java-side kill paths are neutralized.</div>
+  </div></div>
+
+  <!-- L5 -->
+  <div class="layer"><div class="layer-num">5</div><div>
+    <h3>Third-Party SDKs <span class="layer-lib">Talsec + RootBeer</span></h3>
+    <p>Talsec RASP (<code>libsecurity.so</code>, contains string <code>LIBFRIDAH</code>) and RootBeer (<code>libtoolChecker.so</code>, bundled via Sumsub KYC SDK at <code>com.sumsub.sns.internal.util.root.C33280a</code>) provide independent root/hook detection. Both report through the same <code>System.exit</code> termination path — already hooked.</p>
+    <div class="layer-why"><strong>Bypass:</strong> Already covered by the System.exit no-op. Same kill path, same hook.</div>
+  </div></div>
+</div></section>
 <hr class="sep">
 
-<!-- BYPASS -->
-<section id="bypass">
-<div class="wrap">
+<!-- BYPASS WALKTHROUGH -->
+<section id="bypass"><div class="wrap">
   <h2>Bypass Walkthrough</h2>
-  <p>Spawn-gated Frida script. Hooks install before <code>Application.onCreate</code>; native patches land as libraries load; Java hooks catch everything that slips through.</p>
+  <p>The bypass went through 17 iterations (v1 through v17). Key discoveries along the way:</p>
 
   <div class="phase">
-    <div class="phase-title">Phase 1 — Block detector threads</div>
-    <p>Hook <code>pthread_create</code> globally. If <code>start_routine</code> falls in <code>libwueszxzj</code>'s address range, swap it for a dummy returning NULL.</p>
-    <div class="term">
-      <div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><span class="term-title">bypass.js — pthread_create hook</span></div>
-<pre><code><span class="cm">// Resolve module base from /proc/self/maps (APK-embedded .so)</span>
-<span class="kw">function</span> <span class="fn">findBase</span>(offset) {
-    <span class="kw">var</span> lines = <span class="fn">File</span>.readAllText(<span class="str">"/proc/self/maps"</span>).split(<span class="str">"\n"</span>);
-    <span class="kw">for</span> (<span class="kw">var</span> i = <span class="num">0</span>; i &lt; lines.length; i++) {
-        <span class="kw">var</span> p = lines[i].split(<span class="op">/</span>\s+<span class="op">/</span>);
-        <span class="kw">if</span> (p.length &lt; <span class="num">6</span> || p[<span class="num">5</span>].indexOf(<span class="str">"split_config.x86_64.apk"</span>) === -<span class="num">1</span>) <span class="kw">continue</span>;
-        <span class="kw">if</span> (p[<span class="num">1</span>].indexOf(<span class="str">"x"</span>) !== -<span class="num">1</span> &amp;&amp; parseInt(p[<span class="num">2</span>], <span class="num">16</span>) === offset)
+    <div class="phase-title">Problem 1 — App crashes before Java hooks fire</div>
+    <p><code>SIGABRT</code> at <code>libfqvsvgwg.so+0x51fff</code> before <code>Java.perform</code> runs. Spawn gating (<code>device.spawn</code> → script load → <code>device.resume</code>) doesn't help because <code>Java.perform</code> only executes after resume, but <code>doInitV</code> fires during <code>Application.onCreate</code>. <strong>Solution:</strong> install native hooks at script load time (before resume), use <code>Java.perform</code> only for the System.exit fallback.</p>
+  </div>
+
+  <div class="phase">
+    <div class="phase-title">Problem 2 — Can't find module base</div>
+    <p><code>Process.enumerateModules()</code> doesn't list APK-embedded .so files. <code>Module.findModuleByAddress()</code> returns null during dlopen. <strong>Solution:</strong> parse <code>/proc/self/maps</code> inside the <code>android_dlopen_ext</code> <code>onLeave</code> hook. Match <code>split_config.x86_64.apk</code> executable mapping at known file offsets (<code>0xa5c000</code> for libfqvsvgwg, <code>0x2db4000</code> for libwueszxzj). Since ELF <code>p_vaddr = 0</code>, module base = mapping start address.</p>
+  </div>
+
+  <div class="phase">
+    <div class="phase-title">Problem 3 — Memory.patchCode() fails</div>
+    <p><code>Memory.patchCode()</code> and <code>Memory.protect('rwx') + writeU8</code> on APK-mapped .so code pages failed with access violations or silent no-ops, even though <code>Memory.protect</code> returned true. These are file-backed mappings. <strong>Solution:</strong> <code>Interceptor.replace()</code> works because Frida uses its own patching mechanism that handles this case.</p>
+  </div>
+
+  <div class="phase">
+    <div class="phase-title">Problem 4 — EGL crash from stale dlopen hooks</div>
+    <p>Keeping <code>dlopen</code>/<code>android_dlopen_ext</code> hooks attached caused RenderThread crashes: SIGSEGV in <code>libEGL.so egl_display_t::initialize</code>, <code>EGL_NOT_INITIALIZED</code> errors. Tried GPU modes <code>auto</code>, <code>swiftshader</code>, <code>software</code>, <code>swangle</code>, <code>host</code> — most failed. <strong>Solution:</strong> detach both dlopen hooks once both target libs are patched. EGL then initializes normally.</p>
+  </div>
+
+  <div class="phase">
+    <div class="phase-title">Problem 5 — JNI_OnLoad thread race</div>
+    <p>Detector threads spawn during <code>JNI_OnLoad</code> (inside <code>dlopen</code>, before our <code>onLeave</code> patch runs). The thread can reach <code>exit(1)</code> before we replace its function. Tried replacing native <code>exit</code>/<code>_exit</code> with <code>pthread_exit(NULL)</code> — caused <code>SIGTRAP</code>/<code>SIGSEGV</code> (thread continued past exit to <code>__stack_chk_fail</code>). <strong>Solution:</strong> hook <code>pthread_create</code> at script load time. If <code>start_routine</code> falls within libwueszxzj's range, swap in a dummy.</p>
+  </div>
+
+  <div class="note"><strong>Frida version:</strong> 17.8.2 broke the Java bridge — <code>Java.perform</code> throws <code>ReferenceError: 'Java' is not defined</code>. Must use <strong>16.7.19</strong> (both Python package and frida-server). Also: <code>frida-ps</code> working doesn't prove frida-server is alive (Frida 17 helper mode). Verify with <code>adb shell ps -A | grep frida</code>.</div>
+</div></section>
+<hr class="sep">
+
+<!-- FULL SCRIPT -->
+<section id="script"><div class="wrap">
+  <h2>Complete Frida Bypass Script (v17)</h2>
+  <p>The actual working script. Run via spawn-gated Python launcher: <code>python launcher.py -d emulator-5554 -s bypass-v17.js -p tech.vance.app</code></p>
+
+  <div class="term"><div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><span class="term-title">bypass-v17.js — complete working bypass</span></div>
+<pre><code><span class="cm">// bypass-v17.js — AppProtectt 5-layer bypass for Aspora (tech.vance.app)</span>
+<span class="cm">// Frida 16.7.19 | spawn-gated | Android 13 API 33 x86_64</span>
+
+<span class="kw">function</span> <span class="fn">sendLog</span>(m) { console.log(<span class="str">"[v17] "</span> + m); send({type:<span class="str">"log"</span>, msg:m}); }
+
+<span class="cm">// ═══════════════════════════════════════════════════════════════════</span>
+<span class="cm">// PHASE 1: Block detector threads (must run BEFORE dlopen/resume)</span>
+<span class="cm">// ═══════════════════════════════════════════════════════════════════</span>
+
+<span class="cm">// Find libwueszxzj.so base from /proc/self/maps</span>
+<span class="cm">// APK-embedded .so files don't appear in Process.enumerateModules()</span>
+<span class="kw">function</span> <span class="fn">_wueszxzjBase</span>() {
+    <span class="kw">try</span> {
+        <span class="kw">var</span> lines = File.readAllText(<span class="str">"/proc/self/maps"</span>).split(<span class="str">"\n"</span>);
+        <span class="kw">for</span> (<span class="kw">var</span> i = <span class="num">0</span>; i &lt; lines.length; i++) {
+            <span class="kw">var</span> l = lines[i];
+            <span class="kw">if</span> (l.indexOf(<span class="str">"split_config.x86_64.apk"</span>) === -<span class="num">1</span>) <span class="kw">continue</span>;
+            <span class="kw">var</span> p = l.split(<span class="op">/</span>\s+<span class="op">/</span>);
+            <span class="kw">if</span> (p.length &lt; <span class="num">6</span>) <span class="kw">continue</span>;
+            <span class="cm">// Match executable mapping at file offset 0x2db4000</span>
+            <span class="kw">if</span> (p[<span class="num">1</span>].indexOf(<span class="str">"x"</span>) !== -<span class="num">1</span> &amp;&amp;
+                parseInt(p[<span class="num">2</span>], <span class="num">16</span>) === <span class="num">0x2db4000</span>)
+                <span class="kw">return</span> ptr(<span class="str">"0x"</span> + p[<span class="num">0</span>].split(<span class="str">"-"</span>)[<span class="num">0</span>]);
+        }
+    } <span class="kw">catch</span>(e) {}
+    <span class="kw">return null</span>;
+}
+
+<span class="cm">// Check if address falls within libwueszxzj code range (0xef000 bytes)</span>
+<span class="kw">function</span> <span class="fn">_inWueszxzj</span>(addr) {
+    <span class="kw">var</span> base = _wueszxzjBase();
+    <span class="kw">if</span> (!base) <span class="kw">return false</span>;
+    <span class="kw">var</span> off = addr.sub(base);
+    <span class="kw">return</span> off.compare(ptr(<span class="num">0</span>)) >= <span class="num">0</span> &amp;&amp; off.compare(ptr(<span class="num">0xef000</span>)) &lt; <span class="num">0</span>;
+}
+
+<span class="cm">// Hook pthread_create — if start_routine is in libwueszxzj, replace with dummy</span>
+<span class="kw">var</span> _pc = Module.findExportByName(<span class="kw">null</span>, <span class="str">"pthread_create"</span>);
+sendLog(<span class="str">"pthread_create="</span> + _pc);
+<span class="kw">var</span> _dummyStart = <span class="kw">new</span> NativeCallback(
+    <span class="kw">function</span>(arg) { sendLog(<span class="str">"dummy detector thread exiting"</span>); <span class="kw">return</span> NULL; },
+    <span class="str">'pointer'</span>, [<span class="str">'pointer'</span>]);
+
+Interceptor.attach(_pc, {
+    onEnter: <span class="kw">function</span>(args) {
+        <span class="kw">if</span> (_inWueszxzj(args[<span class="num">2</span>])) {
+            sendLog(<span class="str">"blocking wueszxzj thread start="</span> + args[<span class="num">2</span>]);
+            args[<span class="num">2</span>] = _dummyStart;  <span class="cm">// neutered</span>
+        }
+    }
+});
+
+<span class="cm">// ═══════════════════════════════════════════════════════════════════</span>
+<span class="cm">// PHASE 2: Patch native libs as they load via dlopen hook</span>
+<span class="cm">// ═══════════════════════════════════════════════════════════════════</span>
+
+<span class="kw">var</span> versionStr = Memory.allocUtf8String(<span class="str">"4.13.0"</span>);
+
+<span class="kw">function</span> <span class="fn">findExecBase</span>(off) {
+    <span class="kw">var</span> maps = File.readAllText(<span class="str">"/proc/self/maps"</span>).split(<span class="str">"\n"</span>);
+    <span class="kw">for</span> (<span class="kw">var</span> i = <span class="num">0</span>; i &lt; maps.length; i++) {
+        <span class="kw">var</span> l = maps[i];
+        <span class="kw">if</span> (l.indexOf(<span class="str">"split_config.x86_64.apk"</span>) === -<span class="num">1</span>) <span class="kw">continue</span>;
+        <span class="kw">var</span> p = l.split(<span class="op">/</span>\s+<span class="op">/</span>);
+        <span class="kw">if</span> (p.length &lt; <span class="num">6</span>) <span class="kw">continue</span>;
+        <span class="kw">if</span> (p[<span class="num">1</span>].indexOf(<span class="str">"x"</span>) !== -<span class="num">1</span> &amp;&amp; parseInt(p[<span class="num">2</span>], <span class="num">16</span>) === off)
             <span class="kw">return</span> ptr(<span class="str">"0x"</span> + p[<span class="num">0</span>].split(<span class="str">"-"</span>)[<span class="num">0</span>]);
     }
     <span class="kw">return null</span>;
 }
 
-<span class="kw">var</span> dummy = <span class="kw">new</span> NativeCallback(<span class="kw">function</span>() { <span class="kw">return</span> NULL; }, <span class="str">'pointer'</span>, [<span class="str">'pointer'</span>]);
-Interceptor.attach(Module.findExportByName(<span class="kw">null</span>, <span class="str">"pthread_create"</span>), {
-    onEnter: <span class="kw">function</span>(args) {
-        <span class="kw">var</span> base = findBase(<span class="num">0x2db4000</span>);
-        <span class="kw">if</span> (base &amp;&amp; args[<span class="num">2</span>].sub(base).compare(ptr(<span class="num">0</span>)) >= <span class="num">0</span>
-                 &amp;&amp; args[<span class="num">2</span>].sub(base).compare(ptr(<span class="num">0xef000</span>)) &lt; <span class="num">0</span>)
-            args[<span class="num">2</span>] = dummy; <span class="cm">// neutered</span>
+<span class="kw">var</span> seenFq = <span class="kw">false</span>, seenWu = <span class="kw">false</span>, dlListeners = [];
+
+<span class="cm">// Detach dlopen hooks once both libs patched — prevents EGL crash</span>
+<span class="kw">function</span> <span class="fn">maybeDetach</span>() {
+    <span class="kw">if</span> (seenFq &amp;&amp; seenWu) {
+        dlListeners.forEach(<span class="kw">function</span>(l) { l.detach(); });
+        sendLog(<span class="str">"detached dlopen hooks"</span>);
     }
+}
+
+<span class="kw">function</span> <span class="fn">hookFqvsvgwg</span>() {
+    <span class="kw">if</span> (seenFq) <span class="kw">return</span>; seenFq = <span class="kw">true</span>;
+    <span class="kw">var</span> base = findExecBase(<span class="num">0xa5c000</span>);
+    sendLog(<span class="str">"fqvsvgwg base="</span> + base);
+    <span class="kw">if</span> (!base) <span class="kw">return</span>;
+
+    <span class="cm">// Replace sub_50f30 (emulator fingerprint check) → return 0</span>
+    Interceptor.replace(base.add(<span class="num">0x50f30</span>),
+        <span class="kw">new</span> NativeCallback(<span class="kw">function</span>() { <span class="kw">return</span> <span class="num">0</span>; }, <span class="str">'int'</span>, []));
+    sendLog(<span class="str">"replaced 0x50f30"</span>);
+    maybeDetach();
+}
+
+<span class="kw">function</span> <span class="fn">hookWueszxzj</span>() {
+    <span class="kw">if</span> (seenWu) <span class="kw">return</span>; seenWu = <span class="kw">true</span>;
+    <span class="kw">var</span> base = findExecBase(<span class="num">0x2db4000</span>);
+    sendLog(<span class="str">"wueszxzj base="</span> + base);
+    <span class="kw">if</span> (!base) <span class="kw">return</span>;
+
+    <span class="cm">// Replace rrr() → return "4.13.0" via JNI NewStringUTF (vtable index 167)</span>
+    Interceptor.replace(base.add(<span class="num">0x72680</span>),
+        <span class="kw">new</span> NativeCallback(<span class="kw">function</span>(env, thiz) {
+            <span class="kw">var</span> vt = env.readPointer();
+            <span class="kw">var</span> f = <span class="kw">new</span> NativeFunction(
+                vt.add(<span class="num">167</span> * Process.pointerSize).readPointer(),
+                <span class="str">'pointer'</span>, [<span class="str">'pointer'</span>, <span class="str">'pointer'</span>]);
+            <span class="kw">return</span> f(env, versionStr);
+        }, <span class="str">'pointer'</span>, [<span class="str">'pointer'</span>, <span class="str">'pointer'</span>]));
+    sendLog(<span class="str">"replaced rrr"</span>);
+
+    <span class="cm">// No-op all three detector functions</span>
+    <span class="kw">var</span> noop = <span class="kw">new</span> NativeCallback(<span class="kw">function</span>() {}, <span class="str">'void'</span>, []);
+    Interceptor.replace(base.add(<span class="num">0x7da20</span>), noop);    <span class="cm">// Gum detector</span>
+    sendLog(<span class="str">"replaced 0x7da20"</span>);
+    Interceptor.replace(base.add(<span class="num">0x7d520</span>),           <span class="cm">// linker detector</span>
+        <span class="kw">new</span> NativeCallback(<span class="kw">function</span>() {}, <span class="str">'void'</span>, []));
+    sendLog(<span class="str">"replaced 0x7d520"</span>);
+    Interceptor.replace(base.add(<span class="num">0x67f50</span>),           <span class="cm">// signal detector</span>
+        <span class="kw">new</span> NativeCallback(<span class="kw">function</span>() { <span class="kw">return</span> <span class="num">0</span>; }, <span class="str">'uint64'</span>, []));
+    sendLog(<span class="str">"replaced 0x67f50"</span>);
+    maybeDetach();
+}
+
+<span class="cm">// Hook dlopen to trigger patches as libs load</span>
+<span class="kw">function</span> <span class="fn">handleDlopen</span>(path) {
+    <span class="kw">if</span> (!path) <span class="kw">return</span>;
+    <span class="kw">if</span> (path.indexOf(<span class="str">"fqvsvgwg"</span>) !== -<span class="num">1</span>) hookFqvsvgwg();
+    <span class="kw">else if</span> (path.indexOf(<span class="str">"wueszxzj"</span>) !== -<span class="num">1</span>) hookWueszxzj();
+}
+
+[<span class="str">"android_dlopen_ext"</span>, <span class="str">"dlopen"</span>].forEach(<span class="kw">function</span>(sym) {
+    <span class="kw">var</span> a = Module.findExportByName(<span class="kw">null</span>, sym);
+    <span class="kw">if</span> (!a) <span class="kw">return</span>;
+    <span class="kw">var</span> l = Interceptor.attach(a, {
+        onEnter: <span class="kw">function</span>(args) {
+            <span class="kw">try</span> { <span class="kw">this</span>.path = args[<span class="num">0</span>].isNull() ? <span class="str">""</span> : args[<span class="num">0</span>].readCString(); }
+            <span class="kw">catch</span>(e) { <span class="kw">this</span>.path = <span class="str">""</span>; }
+        },
+        onLeave: <span class="kw">function</span>(ret) { handleDlopen(<span class="kw">this</span>.path); }
+    });
+    dlListeners.push(l);
+});
+
+<span class="cm">// ═══════════════════════════════════════════════════════════════════</span>
+<span class="cm">// PHASE 3: Java-side termination blocking (runs after resume)</span>
+<span class="cm">// ═══════════════════════════════════════════════════════════════════</span>
+
+<span class="kw">function</span> <span class="fn">stack</span>() {
+    <span class="kw">try</span> { <span class="kw">return</span> Java.use(<span class="str">"android.util.Log"</span>)
+        .getStackTraceString(Java.use(<span class="str">"java.lang.Exception"</span>).$new()); }
+    <span class="kw">catch</span>(e) { <span class="kw">return</span> <span class="str">"no stack"</span>; }
+}
+
+Java.perform(<span class="kw">function</span>() {
+    sendLog(<span class="str">"Java.perform started"</span>);
+
+    <span class="cm">// Block System.exit — catches SDK rule engine + integrity failures</span>
+    Java.use(<span class="str">"java.lang.System"</span>).exit.implementation = <span class="kw">function</span>(code) {
+        sendLog(<span class="str">"BLOCKED System.exit("</span> + code + <span class="str">")\n"</span> + stack());
+    };
+    sendLog(<span class="str">"hooked System.exit"</span>);
+
+    <span class="cm">// Block Runtime.exit — secondary path</span>
+    Java.use(<span class="str">"java.lang.Runtime"</span>).exit.implementation = <span class="kw">function</span>(code) {
+        sendLog(<span class="str">"BLOCKED Runtime.exit("</span> + code + <span class="str">")\n"</span> + stack());
+    };
+    sendLog(<span class="str">"hooked Runtime.exit"</span>);
+    sendLog(<span class="str">"JAVA_HOOKS_READY"</span>);
 });</code></pre>
-    </div>
   </div>
 
-  <div class="phase">
-    <div class="phase-title">Phase 2 — Patch native libs on load</div>
-    <p>Hook <code>android_dlopen_ext</code> + <code>dlopen</code>. In <code>onLeave</code>, patch the target functions. Detach hooks once both libs are done — stale dlopen hooks crash EGL.</p>
-    <div class="term">
-      <div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><span class="term-title">bypass.js — dlopen + native patches</span></div>
-<pre><code><span class="kw">var</span> ver = Memory.allocUtf8String(<span class="str">"4.13.0"</span>);
-
-<span class="cm">// On libfqvsvgwg.so load:</span>
-Interceptor.replace(base.add(<span class="num">0x50f30</span>),               <span class="cm">// emulator fingerprint</span>
-    <span class="kw">new</span> NativeCallback(() => <span class="num">0</span>, <span class="str">'int'</span>, []));
-
-<span class="cm">// On libwueszxzj.so load:</span>
-Interceptor.replace(base.add(<span class="num">0x72680</span>),               <span class="cm">// rrr() → "4.13.0"</span>
-    <span class="kw">new</span> NativeCallback((env, thiz) => {
-        <span class="kw">var</span> vt = env.readPointer();
-        <span class="kw">var</span> fn = <span class="kw">new</span> NativeFunction(
-            vt.add(<span class="num">167</span> * Process.pointerSize).readPointer(),
-            <span class="str">'pointer'</span>, [<span class="str">'pointer'</span>, <span class="str">'pointer'</span>]);
-        <span class="kw">return</span> fn(env, ver);
-    }, <span class="str">'pointer'</span>, [<span class="str">'pointer'</span>, <span class="str">'pointer'</span>]));
-
-<span class="kw">var</span> noop = <span class="kw">new</span> NativeCallback(() => {}, <span class="str">'void'</span>, []);
-Interceptor.replace(base.add(<span class="num">0x7da20</span>), noop);        <span class="cm">// Gum detector</span>
-Interceptor.replace(base.add(<span class="num">0x7d520</span>), noop);        <span class="cm">// linker detector</span>
-Interceptor.replace(base.add(<span class="num">0x67f50</span>),               <span class="cm">// signal detector</span>
-    <span class="kw">new</span> NativeCallback(() => <span class="num">0</span>, <span class="str">'uint64'</span>, []));</code></pre>
-    </div>
+  <p style="margin-top:1rem">Expected log output when running:</p>
+  <div class="term"><div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><span class="term-title">live-frida-v17.log — runtime output</span></div>
+<pre><code>[v17] pthread_create=0x...
+[v17] hooked System.exit
+[v17] hooked Runtime.exit
+[v17] fqvsvgwg base=0x...
+[v17] replaced 0x50f30
+[v17] blocking wueszxzj thread start=0x...   <span class="cm">← first detector thread blocked</span>
+[v17] blocking wueszxzj thread start=0x...   <span class="cm">← second detector thread blocked</span>
+[v17] wueszxzj base=0x...
+[v17] replaced rrr
+[v17] replaced 0x7da20
+[v17] replaced 0x7d520
+[v17] replaced 0x67f50
+[v17] detached dlopen hooks                  <span class="cm">← EGL can now initialize safely</span>
+[v17] Java.perform started
+[v17] JAVA_HOOKS_READY
+[v17] BLOCKED System.exit(0)                 <span class="cm">← SDK rule engine tried to kill app</span>
+  at Uy.v.invokeSuspend(Unknown Source:49)
+  at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith
+  ...</code></pre>
   </div>
-
-  <div class="phase">
-    <div class="phase-title">Phase 3 — Block Java termination</div>
-    <p>After resume, hook <code>System.exit</code> and <code>Runtime.exit</code> as no-ops. Catches all detection that reaches the Java layer.</p>
-    <div class="term">
-      <div class="term-bar"><div class="term-dots"><i></i><i></i><i></i></div><span class="term-title">bypass.js — Java.perform</span></div>
-<pre><code>Java.perform(<span class="kw">function</span>() {
-    Java.use(<span class="str">"java.lang.System"</span>).exit.implementation = <span class="kw">function</span>(code) {};
-    Java.use(<span class="str">"java.lang.Runtime"</span>).exit.implementation = <span class="kw">function</span>(code) {};
-});</code></pre>
-    </div>
-  </div>
-
-  <div class="phase">
-    <div class="phase-title">Operational notes</div>
-    <p style="font-size:.85rem;color:var(--text3)"><strong style="color:var(--text2)">Frida 16.7.19 required</strong> — 17.x broke the Java bridge. <strong style="color:var(--text2)">Spawn gating essential</strong> — native hooks must land before <code>JNI_OnLoad</code>. <strong style="color:var(--text2)"><code>Memory.patchCode</code> fails</strong> on file-backed APK mappings — only <code>Interceptor.replace</code> works. <strong style="color:var(--text2)"><code>Process.enumerateModules()</code></strong> doesn't list APK-embedded .so files — parse <code>/proc/self/maps</code> instead.</p>
-  </div>
-</div>
-</section>
+</div></section>
 <hr class="sep">
 
 <!-- ADDRESSES -->
-<section id="addrs">
-<div class="wrap">
+<section id="addrs"><div class="wrap">
   <h2>Key Addresses</h2>
-  <p>All offsets relative to executable segment base. ELF <code>p_vaddr = 0</code> → base = mapping start in <code>/proc/self/maps</code>.</p>
+  <p>All offsets relative to executable segment base. APK zip <code>data_start</code> (mmap offset) ≠ <code>header_offset</code>. ELF <code>p_vaddr = 0</code> → base = mapping start in <code>/proc/self/maps</code>.</p>
   <div style="overflow-x:auto">
     <table class="addr">
-      <thead><tr><th>Library</th><th>Offset</th><th>Function</th><th>Purpose</th><th>Action</th></tr></thead>
+      <thead><tr><th>Library</th><th>Offset</th><th>Function</th><th>Purpose</th><th>Bypass Action</th></tr></thead>
       <tbody>
-        <tr><td class="lib">libfqvsvgwg.so</td><td>0x53e10</td><td>doInitV (JNI entry)</td><td>jmp → 0x517b0</td><td></td></tr>
-        <tr><td class="lib">libfqvsvgwg.so</td><td>0x50f30</td><td>sub_50f30</td><td>emulator fingerprint</td><td class="act">replace → return 0</td></tr>
-        <tr><td class="lib">libfqvsvgwg.so</td><td>0x506d0</td><td>sub_506d0</td><td>sys.oem_unlock reader</td><td></td></tr>
-        <tr><td class="lib">libwueszxzj.so</td><td>0x72680</td><td>rrr()</td><td>version integrity gate</td><td class="act">replace → "4.13.0"</td></tr>
-        <tr><td class="lib">libwueszxzj.so</td><td>0x75600</td><td>thread entry</td><td>detector thread start</td><td class="act">blocked via pthread_create</td></tr>
+        <tr><td class="lib">libfqvsvgwg.so</td><td>0x53e10</td><td>doInitV (JNI)</td><td>5-byte jmp → 0x517b0</td><td></td></tr>
+        <tr><td class="lib">libfqvsvgwg.so</td><td>0x517b0</td><td>doInitV body</td><td>emulator checks (zword decompiled)</td><td></td></tr>
+        <tr><td class="lib">libfqvsvgwg.so</td><td>0x50f30</td><td>sub_50f30</td><td>ro.product.brand/device/fingerprint</td><td class="act">replace → return 0</td></tr>
+        <tr><td class="lib">libfqvsvgwg.so</td><td>0x506d0</td><td>sub_506d0</td><td>sys.oem_unlock_allowed reader</td><td class="act">setprop = 1</td></tr>
+        <tr><td class="lib">libfqvsvgwg.so</td><td>0x51ffb</td><td>call abort</td><td>PLT 0x88fa0</td><td></td></tr>
+        <tr><td class="lib">libwueszxzj.so</td><td>0x72680</td><td>rrr() — 19 bytes</td><td>version integrity gate</td><td class="act">replace → NewStringUTF("4.13.0")</td></tr>
+        <tr><td class="lib">libwueszxzj.so</td><td>0x75600</td><td>thread entry</td><td>detector thread start_routine</td><td class="act">blocked via pthread_create</td></tr>
         <tr><td class="lib">libwueszxzj.so</td><td>0x7da20</td><td>sub_7da20</td><td>Frida Gum detector</td><td class="act">replace → no-op</td></tr>
         <tr><td class="lib">libwueszxzj.so</td><td>0x7d520</td><td>sub_7d520</td><td>linker detector</td><td class="act">replace → no-op</td></tr>
-        <tr><td class="lib">libwueszxzj.so</td><td>0x67f50</td><td>sub_67f50</td><td>signal/integrity</td><td class="act">replace → return 0</td></tr>
+        <tr><td class="lib">libwueszxzj.so</td><td>0x67f50</td><td>sub_67f50</td><td>signal/integrity detector</td><td class="act">replace → return 0</td></tr>
+        <tr><td class="lib">libwueszxzj.so</td><td>0x68980</td><td>sub_68980</td><td>string decoder (obfuscated paths)</td><td></td></tr>
+        <tr><td class="lib">libwueszxzj.so</td><td>0x71780</td><td>dotTextFileHash</td><td>calls sub_67f50</td><td></td></tr>
         <tr><td class="lib">libwueszxzj.so</td><td>0xecad0</td><td>PLT exit</td><td>exit(1) target</td><td></td></tr>
-        <tr><td>libsecurity.so</td><td>—</td><td>Talsec RASP</td><td>root/hook detection</td><td class="act">silenced via exit hook</td></tr>
-        <tr><td>libtoolChecker.so</td><td>—</td><td>RootBeer</td><td>root detection (Sumsub)</td><td class="act">silenced via exit hook</td></tr>
+        <tr><td>libapp.so</td><td>—</td><td>ReleaseAppProtectNativeBridge</td><td>JNI bridge (320 KB)</td><td></td></tr>
+        <tr><td>libsecurity.so</td><td>—</td><td>Talsec RASP</td><td>LIBFRIDAH string</td><td class="act">silenced via exit hook</td></tr>
+        <tr><td>libtoolChecker.so</td><td>—</td><td>RootBeer</td><td>root detection (Sumsub KYC)</td><td class="act">silenced via exit hook</td></tr>
       </tbody>
     </table>
   </div>
-</div>
-</section>
+</div></section>
 <hr class="sep">
 
 <!-- TOOLS -->
-<section id="tools">
-<div class="wrap">
+<section id="tools"><div class="wrap">
   <h2>Tools</h2>
   <div class="tool-list">
     <div class="tool-item">
@@ -485,33 +678,30 @@ Interceptor.replace(base.add(<span class="num">0x67f50</span>),               <s
     </div>
     <div class="tool-item">
       <div class="tool-name">jadx</div>
-      <div class="tool-desc">Java/DEX decompiler. Recovered NativeInteractor, detection getters, FLAG_DEBUGGABLE escape, server rule flow.</div>
+      <div class="tool-desc">Java/DEX decompiler. Recovered <code>NativeInteractor</code>, <code>checkManager()</code>, detection getters, <code>FLAG_DEBUGGABLE</code> escape, server rule flow.</div>
     </div>
     <div class="tool-item">
-      <div class="tool-name">Ghidra</div>
-      <div class="tool-desc">Native .so analysis. Identified sub_50f30, rrr(), detector functions, PLT stubs, JNI_OnLoad thread creation.</div>
+      <div class="tool-name">zword<span class="tool-ver">MCP — 166 tools</span></div>
+      <div class="tool-desc">Native binary decompiler, mounted as an MCP server. Decompiled <code>doInitV</code> (402-line pseudocode), <code>sub_7da20</code> Gum detector, <code>sub_506d0</code> property reader, and all three detector functions to identify abort/exit call sites and control flow.</div>
     </div>
     <div class="tool-item">
       <div class="tool-name">Android Emulator<span class="tool-ver">API 33 x86_64</span></div>
-      <div class="tool-desc">Rooted test environment. The emulator is both the analysis platform and the adversarial condition AppProtectt tries to detect.</div>
+      <div class="tool-desc">Rooted test environment (<code>google_apis</code>, GPU <code>auto</code>). The emulator is both the platform and the adversarial condition AppProtectt tries to detect.</div>
     </div>
     <div class="tool-item">
       <div class="tool-name">adb</div>
-      <div class="tool-desc">System property manipulation (<code>setprop</code>), app installation, process management. Initial evasion starts here.</div>
+      <div class="tool-desc">System property manipulation (<code>setprop</code>), split APK installation (<code>install-multiple</code>), <code>logcat</code> monitoring, process management.</div>
     </div>
     <div class="tool-item">
       <div class="tool-name">Python frida bindings</div>
-      <div class="tool-desc">Spawn-gated launcher: <code>spawn()</code> → inject → <code>resume()</code>. Reliable lifecycle control for complex injection sequences.</div>
+      <div class="tool-desc">Spawn-gated launcher: <code>device.spawn()</code> → load script → <code>device.resume()</code>. Keeps session alive indefinitely for persistent runtime analysis.</div>
     </div>
   </div>
-</div>
-</section>
+</div></section>
 
-<footer>
-<div class="wrap">
+<footer><div class="wrap">
   <p>research by okskaok3-hub · 2026 · responsible disclosure · educational purposes only</p>
-</div>
-</footer>
+</div></footer>
 
 <script>
 (function(){
