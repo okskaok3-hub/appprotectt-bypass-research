@@ -4,298 +4,277 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Defeating AppProtectt — 5-Layer Android RASP Bypass</title>
+<meta name="description" content="Reverse engineering a commercial 5-layer Android RASP SDK protecting a production fintech app — from jadx decompilation through zword native analysis to a working Frida bypass.">
 <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;700&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;700&display=swap" onload='this.onload=null,this.rel="stylesheet"'>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;700&display=swap"></noscript>
 <style>
+/* ═══ Reset ═══ */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ═══ Theme tokens ═══ */
 :root,html[data-theme="dark"]{
-  --bg:#0f1117;
-  --surface:#161b22;
-  --text:#e6edf3;
-  --text-muted:#8b949e;
-  --text-dim:#484f58;
-  --accent:#c9553d;
-  --teal:#3fb950;
-  --border:#21262d;
-  --code-text:#adbac7;
-  --inline-code-bg:rgba(110,118,129,.15);
-  --inline-code-color:#c9d1d9;
-  --note-bg:rgba(210,153,34,.06);
-  --callout-bg:rgba(63,185,80,.04);
-  --hover-bg:rgba(110,118,129,.06);
-  --surface-glass:var(--surface);
-  --backdrop:none;
-  --glass-border:var(--border);
+  --bg:#0d1117;--surface:#161b22;--text:#e6edf3;--text-2:#b1bac4;
+  --text-3:#8b949e;--text-4:#484f58;--accent:#db6d55;--green:#3fb950;
+  --border:#21262d;--hover:rgba(177,186,196,.08);
+  --code-bg:#161b22;--code-text:#e6edf3;
+  --sel-bg:rgba(219,109,85,.25);--sel-text:#fff;
+  --kw:#ff7b72;--fn:#d2a8ff;--st:#a5d6ff;--nu:#79c0ff;--cm:#6e7781;--ty:#ffa657;
   --mono:'Geist Mono',ui-monospace,'Cascadia Code','SF Mono',Consolas,monospace;
   --sans:'Geist',-apple-system,'Segoe UI',system-ui,sans-serif;
-  /* syntax */
-  --syn-kw:#ff7b72;--syn-fn:#d2a8ff;--syn-str:#a5d6ff;
-  --syn-num:#79c0ff;--syn-cm:#484f58;--syn-ty:#ffa657;--syn-op:#8b949e;
 }
 html[data-theme="light"]{
-  --bg:#ffffff;
-  --surface:#f6f8fa;
-  --text:#1f2328;
-  --text-muted:#59636e;
-  --text-dim:#8b949e;
-  --accent:#c9553d;
-  --teal:#1a7f37;
-  --border:#d1d9e0;
-  --code-text:#1f2328;
-  --inline-code-bg:rgba(175,184,193,.2);
-  --inline-code-color:#1f2328;
-  --note-bg:rgba(210,153,34,.08);
-  --callout-bg:rgba(26,127,55,.06);
-  --hover-bg:rgba(208,215,222,.3);
-  --surface-glass:var(--surface);
-  --backdrop:none;
-  --glass-border:var(--border);
-  --syn-kw:#cf222e;--syn-fn:#8250df;--syn-str:#0a3069;
-  --syn-num:#0550ae;--syn-cm:#6e7781;--syn-ty:#953800;--syn-op:#59636e;
+  --bg:#fff;--surface:#f6f8fa;--text:#1f2328;--text-2:#59636e;
+  --text-3:#656d76;--text-4:#8b949e;--accent:#c33d2e;--green:#1a7f37;
+  --border:#d1d9e0;--hover:rgba(208,215,222,.4);
+  --code-bg:#f6f8fa;--code-text:#1f2328;
+  --sel-bg:rgba(195,61,46,.18);--sel-text:#1f2328;
+  --kw:#cf222e;--fn:#8250df;--st:#0a3069;--nu:#0550ae;--cm:#6e7781;--ty:#953800;
 }
 html[data-theme="glass"]{
-  --bg:rgba(15,17,23,0.85);
-  --surface:rgba(22,27,34,0.7);
-  --text:#e6edf3;
-  --text-muted:#8b949e;
-  --text-dim:#484f58;
-  --accent:#c9553d;
-  --teal:#3fb950;
-  --border:rgba(255,255,255,0.08);
-  --code-text:#adbac7;
-  --inline-code-bg:rgba(110,118,129,.12);
-  --inline-code-color:#c9d1d9;
-  --note-bg:rgba(210,153,34,.08);
-  --callout-bg:rgba(63,185,80,.06);
-  --hover-bg:rgba(255,255,255,.04);
-  --surface-glass:rgba(22,27,34,0.7);
-  --backdrop:blur(16px);
-  --glass-border:rgba(255,255,255,0.08);
-  --syn-kw:#ff7b72;--syn-fn:#d2a8ff;--syn-str:#a5d6ff;
-  --syn-num:#79c0ff;--syn-cm:#484f58;--syn-ty:#ffa657;--syn-op:#8b949e;
+  --bg:rgba(13,17,23,.88);--surface:rgba(22,27,34,.72);--text:#e6edf3;--text-2:#b1bac4;
+  --text-3:#8b949e;--text-4:#484f58;--accent:#db6d55;--green:#3fb950;
+  --border:rgba(240,246,252,.06);--hover:rgba(240,246,252,.04);
+  --code-bg:rgba(22,27,34,.72);--code-text:#e6edf3;
+  --sel-bg:rgba(219,109,85,.25);--sel-text:#fff;
+  --kw:#ff7b72;--fn:#d2a8ff;--st:#a5d6ff;--nu:#79c0ff;--cm:#6e7781;--ty:#ffa657;
 }
 html[data-theme="solarized"]{
-  --bg:#002b36;
-  --surface:#073642;
-  --text:#839496;
-  --text-muted:#657b83;
-  --text-dim:#586e75;
-  --accent:#b58900;
-  --teal:#2aa198;
-  --border:#094050;
-  --code-text:#93a1a1;
-  --inline-code-bg:rgba(7,54,66,.6);
-  --inline-code-color:#93a1a1;
-  --note-bg:rgba(181,137,0,.08);
-  --callout-bg:rgba(42,161,152,.06);
-  --hover-bg:rgba(7,54,66,.5);
-  --surface-glass:var(--surface);
-  --backdrop:none;
-  --glass-border:var(--border);
-  --syn-kw:#cb4b16;--syn-fn:#6c71c4;--syn-str:#2aa198;
-  --syn-num:#268bd2;--syn-cm:#586e75;--syn-ty:#b58900;--syn-op:#657b83;
+  --bg:#002b36;--surface:#073642;--text:#93a1a1;--text-2:#839496;
+  --text-3:#657b83;--text-4:#586e75;--accent:#cb4b16;--green:#2aa198;
+  --border:#094050;--hover:rgba(7,54,66,.5);
+  --code-bg:#073642;--code-text:#93a1a1;
+  --sel-bg:rgba(203,75,22,.2);--sel-text:#fdf6e3;
+  --kw:#dc322f;--fn:#6c71c4;--st:#2aa198;--nu:#268bd2;--cm:#586e75;--ty:#b58900;
 }
 html[data-theme="hacker"]{
-  --bg:#0a0a0a;
-  --surface:#0d0d0d;
-  --text:#00ff41;
-  --text-muted:#00cc33;
-  --text-dim:#009926;
-  --accent:#00ff41;
-  --teal:#00ff41;
-  --border:#1a3a1a;
-  --code-text:#00ff41;
-  --inline-code-bg:rgba(0,255,65,.08);
-  --inline-code-color:#00ff41;
-  --note-bg:rgba(0,255,65,.04);
-  --callout-bg:rgba(0,255,65,.04);
-  --hover-bg:rgba(0,255,65,.06);
-  --surface-glass:var(--surface);
-  --backdrop:none;
-  --glass-border:var(--border);
+  --bg:#070707;--surface:#0c0c0c;--text:#33ff33;--text-2:#1fbf1f;
+  --text-3:#0f8f0f;--text-4:#0a5f0a;--accent:#33ff33;--green:#33ff33;
+  --border:#143014;--hover:rgba(51,255,51,.05);
+  --code-bg:#0c0c0c;--code-text:#33ff33;
+  --sel-bg:rgba(51,255,51,.18);--sel-text:#fff;
+  --kw:#33ff33;--fn:#1fbf1f;--st:#66ff66;--nu:#00e5ff;--cm:#0a5f0a;--ty:#33ff33;
   --sans:var(--mono);
-  --syn-kw:#00ff41;--syn-fn:#39ff14;--syn-str:#7fff00;
-  --syn-num:#00e5ff;--syn-cm:#006618;--syn-ty:#00ff41;--syn-op:#009926;
-}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.75;transition:background .3s,color .3s}
-html[data-theme="glass"] body{background:#0a0c10}
-
-/* Theme transition */
-body,pre,code,.toc,.toc a,.tag,.note,.bypass-callout,.diagram,table,thead th,td,
-footer,.tool-item,.meta,.code-lang,.vendor-facts dt,.vendor-facts dd,
-.problem-title,h1,h2,h3,p,a,.nav-bar{
-  transition:background .3s,color .3s,border-color .3s;
 }
 
-/* Nav bar */
-.nav-bar{position:sticky;top:0;z-index:60;background:var(--surface-glass);backdrop-filter:var(--backdrop);border-bottom:1px solid var(--glass-border);padding:.5rem 1.5rem;display:flex;align-items:center;justify-content:space-between;max-width:100%}
-.nav-brand{font-family:var(--mono);font-weight:700;font-size:.85rem;color:var(--text);letter-spacing:-.02em;text-decoration:none}
-.nav-brand:hover{text-decoration:none}
-.theme-switcher{position:relative}
-.theme-btn{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:.3rem .6rem;font-family:var(--mono);font-size:.72rem;color:var(--text-muted);cursor:pointer;display:flex;align-items:center;gap:.35rem;transition:background .3s,color .3s,border-color .3s}
-.theme-btn:hover{color:var(--text);border-color:var(--text-dim)}
-.theme-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5}
-.theme-menu{position:absolute;right:0;top:calc(100% + .4rem);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.3rem;min-width:140px;display:none;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:70}
-.theme-menu.open{display:block}
-.theme-opt{display:block;width:100%;text-align:left;padding:.4rem .6rem;border:none;background:none;color:var(--text-muted);font-family:var(--mono);font-size:.78rem;cursor:pointer;border-radius:5px;transition:background .15s,color .15s}
-.theme-opt:hover{background:var(--hover-bg);color:var(--text)}
-.theme-opt.active{color:var(--accent)}
-
-/* Reading progress bar */
-#progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);width:0;z-index:100;transition:width 50ms linear}
-
-/* Links */
+/* ═══ Base ═══ */
+html{scroll-behavior:smooth;scroll-padding-top:5rem}
+body{background:var(--bg);color:var(--text-2);font:400 16px/1.78 var(--sans);transition:background .25s,color .25s}
+html[data-theme="glass"] body{background:#080a0f}
+::selection{background:var(--sel-bg);color:var(--sel-text)}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
-::selection{background:var(--accent);color:#fff}
 
-/* Layout */
-.page{display:flex;justify-content:center;max-width:1200px;margin:0 auto;padding:0 1.5rem}
-article{max-width:720px;width:100%;padding:0 0 4rem}
+/* ═══ Progress bar ═══ */
+.progress{position:fixed;top:0;left:0;height:2px;background:var(--accent);width:0;z-index:200;pointer-events:none}
 
-/* Sidebar TOC */
-.toc{position:fixed;right:max(calc((100vw - 1200px)/2 + 1.5rem), 2rem);top:5rem;width:200px;font-size:.8rem;background:var(--surface-glass);backdrop-filter:var(--backdrop);border:1px solid var(--glass-border);border-radius:8px;padding:.75rem .85rem}
-.toc-title{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);margin-bottom:.75rem;display:flex;align-items:center;justify-content:space-between}
-.toc-pct{font-family:var(--mono);font-size:.7rem;color:var(--text-dim)}
-.toc a{display:block;padding:.3rem 0 .3rem .75rem;color:var(--text-muted);border-left:1px solid var(--border);line-height:1.4;transition:color .15s,border-color .15s}
-.toc a:hover{color:var(--text);text-decoration:none}
-.toc a.active{color:var(--text);border-left-color:var(--accent)}
+/* ═══ Nav ═══ */
+.nav{position:sticky;top:0;z-index:100;border-bottom:1px solid var(--border)}
+html[data-theme="glass"] .nav{background:rgba(13,17,23,.7);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+html:not([data-theme="glass"]) .nav{background:var(--bg)}
+.nav-in{max-width:1200px;margin:0 auto;padding:.5rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{font:700 .88rem/1 var(--mono);color:var(--text);letter-spacing:-.02em}
+.nav-brand:hover{text-decoration:none}
+.nav-right{display:flex;align-items:center;gap:.35rem}
+.nav-link{font:.82rem/1 var(--sans);color:var(--text-3);padding:.4rem .55rem;border-radius:6px;transition:color .15s,background .15s}
+.nav-link:hover{color:var(--text);background:var(--hover);text-decoration:none}
+.theme-btn{background:none;border:1px solid var(--border);border-radius:6px;padding:.32rem .5rem;cursor:pointer;color:var(--text-3);display:flex;align-items:center;gap:.35rem;font:500 .72rem/1 var(--mono);transition:color .15s,border-color .15s}
+.theme-btn:hover{color:var(--text);border-color:var(--text-4)}
+.theme-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5}
+.theme-menu{position:absolute;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:4px;min-width:130px;display:none;z-index:110}
+html[data-theme="glass"] .theme-menu{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.theme-menu.open{display:block}
+.theme-opt{display:block;width:100%;text-align:left;padding:.38rem .6rem;border:none;background:none;color:var(--text-3);font:.78rem/1.4 var(--mono);cursor:pointer;border-radius:5px}
+.theme-opt:hover{background:var(--hover);color:var(--text)}
+.theme-opt.active{color:var(--accent)}
 
-/* Typography */
-h1{font-family:var(--sans);font-size:2.2rem;font-weight:800;letter-spacing:-.03em;line-height:1.15;color:var(--text);margin-bottom:1rem}
-h2{font-family:var(--sans);font-size:1.5rem;font-weight:700;letter-spacing:-.02em;color:var(--text);margin:3rem 0 1rem;padding-top:1rem}
-h3{font-family:var(--sans);font-size:1.15rem;font-weight:600;color:var(--text);margin:2rem 0 .6rem}
-p{color:var(--text-muted);margin-bottom:1.2rem}
-p strong{color:var(--text)}
+/* ═══ Layout ═══ */
+.page{display:grid;grid-template-columns:minmax(0,720px) 220px;gap:4rem;max-width:1060px;margin:0 auto;padding:0 1.5rem;justify-content:center}
+article{min-width:0}
 
-/* Post metadata */
-.meta{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:2.5rem;font-size:.88rem;color:var(--text-dim)}
-.meta-sep{color:var(--text-dim)}
-.tag{font-size:.75rem;padding:.15rem .55rem;border-radius:9999px;background:var(--surface);color:var(--text-muted);border:1px solid var(--border)}
+/* ═══ Typography ═══ */
+h1{font:800 2.4rem/1.12 var(--sans);color:var(--text);letter-spacing:-.035em;margin-bottom:.7rem}
+h2{font:700 1.5rem/1.3 var(--sans);color:var(--text);letter-spacing:-.02em;margin:3.5rem 0 1rem;padding-top:.5rem}
+h3{font:600 1.1rem/1.4 var(--sans);color:var(--text);margin:2.2rem 0 .6rem}
+p{margin-bottom:1.1rem}
+strong{color:var(--text);font-weight:600}
 
-/* Inline code */
-code{font-family:var(--mono);font-size:.88em;color:var(--inline-code-color);background:var(--inline-code-bg);padding:.15em .35em;border-radius:4px}
-pre code{background:none;padding:0;font-size:inherit}
+/* ═══ Post meta ═══ */
+.meta{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:2.5rem;color:var(--text-4);font-size:.88rem}
+.meta-dot::before{content:"·"}
+.tag{font:.72rem/1 var(--mono);padding:.2rem .5rem;border-radius:99px;border:1px solid var(--border);color:var(--text-3)}
 
-/* Code blocks */
-pre{background:var(--surface-glass);backdrop-filter:var(--backdrop);border:1px solid var(--glass-border);border-radius:6px;padding:1rem 1.2rem;overflow-x:auto;font-family:var(--mono);font-size:.82rem;line-height:1.65;color:var(--code-text);margin:1.5rem 0;position:relative}
-.code-wrap{position:relative;margin:1.5rem 0}
-.code-lang{position:absolute;top:.5rem;right:.75rem;font-family:var(--mono);font-size:.65rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.04em;z-index:1;pointer-events:none}
-.code-wrap pre{margin:0}
+/* ═══ Inline code ═══ */
+code{font:88%/1 var(--mono);color:var(--text);background:var(--hover);padding:.14em .36em;border-radius:4px}
+pre code{background:none;padding:0;border-radius:0;font-size:inherit;line-height:inherit}
 
-/* Syntax colors — driven by theme variables */
-.kw{color:var(--syn-kw)} .fn{color:var(--syn-fn)} .str{color:var(--syn-str)}
-.num{color:var(--syn-num)} .cm{color:var(--syn-cm);font-style:italic} .ty{color:var(--syn-ty)}
-.op{color:var(--syn-op)}
+/* ═══ Code blocks ═══ */
+.codeblock{position:relative;margin:1.5rem 0}
+.codeblock-label{position:absolute;top:0;right:0;padding:.4rem .7rem;font:.65rem/1 var(--mono);color:var(--text-4);letter-spacing:.04em;text-transform:uppercase;pointer-events:none;border-radius:0 6px 0 4px;z-index:2}
+.codeblock .copy{position:absolute;top:.35rem;right:4.5rem;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:.28rem .4rem;cursor:pointer;opacity:0;transition:opacity .15s;color:var(--text-3);display:flex;align-items:center;z-index:3}
+.codeblock:hover .copy{opacity:1}
+.copy:hover{color:var(--text);border-color:var(--text-4)}
+.copy svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8}
+.copy.copied{color:var(--green)}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:1rem 1.2rem;overflow-x:auto;font:400 .82rem/1.7 var(--mono);color:var(--code-text);tab-size:4;-moz-tab-size:4}
+html[data-theme="glass"] pre{background:rgba(22,27,34,.65);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-color:rgba(240,246,252,.06)}
+.kw{color:var(--kw)}.fn{color:var(--fn)}.str{color:var(--st)}.num{color:var(--nu)}.cm{color:var(--cm);font-style:italic}.ty{color:var(--ty)}
 
-/* Bypass callout (green left border) */
-.bypass-callout{border-left:3px solid var(--teal);padding:.75rem 1rem;margin:1rem 0 1.5rem;font-size:.9rem;color:var(--text-muted);background:var(--callout-bg);border-radius:0 4px 4px 0}
-.bypass-callout strong{color:var(--teal);font-weight:600}
+/* ═══ Bypass callout ═══ */
+.bypass{padding:.7rem 1rem;margin:1rem 0 1.5rem;font-size:.9rem;border-radius:4px;border-left:2px solid var(--green);background:rgba(63,185,80,.04)}
+.bypass b{color:var(--green);font-weight:600}
 
-/* Layer lib label */
-.layer-lib{font-family:var(--mono);font-size:.82rem;color:var(--accent);font-weight:400;margin-left:.4rem}
+/* ═══ Warn callout ═══ */
+.warn{padding:.7rem 1rem;margin:1.5rem 0;font-size:.9rem;border-radius:4px;border-left:2px solid #d29922;background:rgba(210,153,34,.06)}
+.warn b{color:#d29922;font-weight:600}
 
-/* Tables */
+/* ═══ Layer lib chip ═══ */
+.lib-chip{font:.82rem/1 var(--mono);color:var(--accent);font-weight:400;margin-left:.35rem}
+
+/* ═══ Tables ═══ */
 table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1.5rem 0}
-thead th{text-align:left;padding:.6rem .7rem;color:var(--text-muted);font-family:var(--mono);font-size:.75rem;letter-spacing:.04em;text-transform:uppercase;border-bottom:2px solid var(--border);font-weight:600;background:var(--surface)}
-td{padding:.5rem .7rem;border-bottom:1px solid var(--border);vertical-align:top;color:var(--text-muted)}
+thead th{text-align:left;padding:.55rem .65rem;color:var(--text-3);font:600 .72rem/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--surface)}
+td{padding:.45rem .65rem;border-bottom:1px solid var(--border);color:var(--text-2)}
 tr:last-child td{border-bottom:none}
-tr:hover td{background:var(--hover-bg)}
-.lib{color:var(--accent);font-family:var(--mono);font-size:.82rem}
-.act{color:var(--teal);font-family:var(--mono);font-size:.82rem}
-.check-col{color:var(--teal);font-family:var(--mono);text-align:center;width:28px}
-td code{font-size:.8em}
+tr:hover td{background:var(--hover)}
+.c-lib{color:var(--accent);font-family:var(--mono);font-size:.82rem}
+.c-act{color:var(--green);font-family:var(--mono);font-size:.82rem}
+.c-chk{color:var(--green);font-family:var(--mono);text-align:center;width:28px}
 
-/* Diagram */
-.diagram{overflow-x:auto;margin:1.5rem 0;padding:1.5rem;background:var(--surface-glass);backdrop-filter:var(--backdrop);border:1px solid var(--glass-border);border-radius:6px}
+/* ═══ Diagram ═══ */
+.diagram{overflow-x:auto;margin:1.5rem 0;padding:1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:6px}
+html[data-theme="glass"] .diagram{background:rgba(22,27,34,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .diagram svg{display:block;margin:0 auto}
 
-/* Note/warning */
-.note{font-size:.88rem;color:var(--text-muted);padding:.75rem 1rem;border-left:3px solid #d29922;margin:1.5rem 0;background:var(--note-bg);border-radius:0 4px 4px 0}
-.note strong{color:#d29922}
+/* ═══ Vendor grid ═══ */
+.vg{display:grid;grid-template-columns:240px 1fr;gap:2rem;margin:1rem 0 1.5rem}
+.vg dl{font-size:.88rem;line-height:2.1}
+.vg dt{color:var(--text-4);font:.72rem/2.1 var(--mono);letter-spacing:.04em;text-transform:uppercase;float:left;clear:left;width:80px}
+.vg dd{margin-left:90px;color:var(--text-2)}
 
-/* Vendor grid */
-.vendor-grid{display:grid;grid-template-columns:260px 1fr;gap:2rem;margin:1rem 0 1.5rem}
-.vendor-facts{font-size:.88rem;line-height:2.1}
-.vendor-facts dt{color:var(--text-dim);font-size:.78rem;letter-spacing:.03em;text-transform:uppercase;float:left;clear:left;width:85px}
-.vendor-facts dd{margin-left:95px;color:var(--text-muted)}
+/* ═══ Problem headings ═══ */
+.prob{font:600 .95rem/1.4 var(--sans);color:var(--text);margin:1.8rem 0 .4rem}
 
-/* Phase/problem */
-.problem-title{font-family:var(--sans);font-size:1rem;font-weight:600;color:var(--text);margin:1.8rem 0 .5rem;display:flex;align-items:center;gap:.5rem}
-.problem-title::before{content:'';width:14px;height:2px;background:var(--accent)}
+/* ═══ Tool items ═══ */
+.tool{padding:.9rem 0;border-bottom:1px solid var(--border)}
+.tool:last-child{border-bottom:none}
+.tool-nm{font-weight:600;color:var(--text);font-size:.95rem}
+.tool-v{font:.78rem/1 var(--mono);color:var(--text-4);margin-left:.35rem}
+.tool-d{font-size:.88rem;color:var(--text-2);margin-top:.15rem;line-height:1.6}
 
-/* Tool list */
-.tool-item{padding:1rem 0;border-bottom:1px solid var(--border)}
-.tool-item:last-child{border-bottom:none}
-.tool-name{font-weight:600;color:var(--text);font-size:.95rem}
-.tool-ver{font-size:.78rem;color:var(--text-dim);margin-left:.4rem;font-family:var(--mono)}
-.tool-desc{font-size:.88rem;color:var(--text-muted);margin-top:.2rem;line-height:1.6}
+/* ═══ TOC sidebar ═══ */
+.toc{position:sticky;top:5rem;align-self:start;padding-top:3.5rem}
+.toc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.toc-title{font:600 .7rem/1 var(--mono);color:var(--text-4);text-transform:uppercase;letter-spacing:.08em}
+.toc-pct{font:.7rem/1 var(--mono);color:var(--text-4)}
+.toc-bar{height:1px;background:var(--border);margin-bottom:.8rem;position:relative;overflow:hidden;border-radius:1px}
+.toc-fill{position:absolute;left:0;top:0;height:100%;background:var(--accent);transition:width .1s linear;border-radius:1px}
+.toc a{display:block;padding:.28rem 0 .28rem .75rem;font:.8rem/1.5 var(--sans);color:var(--text-4);border-left:1px solid var(--border);transition:color .12s,border-color .12s}
+.toc a:hover{color:var(--text-2);text-decoration:none}
+.toc a.on{color:var(--text);border-left-color:var(--accent)}
+.toc a.sub{padding-left:1.5rem;font-size:.77rem}
 
-/* Footer */
-footer{border-top:1px solid var(--border);padding:2rem 0;text-align:center;font-size:.8rem;color:var(--text-dim)}
+/* ═══ Mobile TOC ═══ */
+.toc-mob{display:none;margin-bottom:2rem}
+.toc-mob summary{font:600 .82rem/1.6 var(--mono);color:var(--text-3);cursor:pointer;padding:.5rem 0;list-style:none}
+.toc-mob summary::before{content:"▸ ";color:var(--text-4)}
+.toc-mob[open] summary::before{content:"▾ "}
+.toc-mob a{display:block;padding:.25rem 0 .25rem .75rem;font:.82rem/1.5 var(--sans);color:var(--text-3);border-left:1px solid var(--border)}
+.toc-mob a:hover{color:var(--text);text-decoration:none}
+.toc-mob a.sub{padding-left:1.5rem;font-size:.78rem}
 
-/* Detection getter table */
-.getter-block{margin:1rem 0 1.5rem}
+/* ═══ Back to top ═══ */
+.top-btn{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:.5rem .7rem;cursor:pointer;color:var(--text-3);font:.72rem/1 var(--mono);display:none;align-items:center;gap:.3rem;z-index:80;transition:color .15s,border-color .15s,opacity .2s}
+.top-btn:hover{color:var(--text);border-color:var(--text-4)}
+.top-btn svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2}
+.top-btn.vis{display:flex}
 
-/* Responsive */
-@media(max-width:1100px){
-  .toc{display:none}
+/* ═══ Footer ═══ */
+footer{max-width:720px;margin:0 auto;padding:3rem 1.5rem 2rem;border-top:1px solid var(--border);text-align:center;font:.78rem/1.6 var(--sans);color:var(--text-4)}
+
+/* ═══ Print ═══ */
+@media print{
+  .nav,.toc,.toc-mob,.top-btn,.progress,.codeblock .copy,.theme-switcher{display:none!important}
+  body{background:#fff;color:#000;font-size:11pt}
+  pre{border:1px solid #ccc;page-break-inside:avoid}
+  a{color:#000;text-decoration:underline}
+  .page{display:block;max-width:100%}
 }
-@media(max-width:700px){
-  article{padding:0 0 3rem}
-  .page{padding:0 1rem}
+
+/* ═══ Responsive ═══ */
+@media(max-width:1050px){
+  .page{grid-template-columns:1fr;gap:0}
+  .toc{display:none}
+  .toc-mob{display:block}
+}
+@media(max-width:640px){
   h1{font-size:1.6rem}
   h2{font-size:1.25rem;margin-top:2.5rem}
-  .vendor-grid{grid-template-columns:1fr}
+  .vg{grid-template-columns:1fr}
   .meta{font-size:.82rem}
-  pre{font-size:.76rem;padding:.8rem 1rem}
+  pre{font-size:.76rem;padding:.8rem}
+  .nav-link{display:none}
+  .nav-in{padding:.4rem 1rem}
 }
 </style>
 </head>
 <body>
 
-<div id="progress"></div>
+<div class="progress" id="bar"></div>
 
-<nav class="nav-bar">
-  <a href="#" class="nav-brand">appprotectt//research</a>
-  <div class="theme-switcher">
-    <button class="theme-btn" id="theme-toggle" aria-label="Change theme">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
-      <span id="theme-label">Dark</span>
-    </button>
-    <div class="theme-menu" id="theme-menu">
-      <button class="theme-opt active" data-theme="dark">Dark</button>
-      <button class="theme-opt" data-theme="light">Light</button>
-      <button class="theme-opt" data-theme="glass">Glass</button>
-      <button class="theme-opt" data-theme="solarized">Solarized</button>
-      <button class="theme-opt" data-theme="hacker">Hacker</button>
+<nav class="nav"><div class="nav-in">
+  <a href="#" class="nav-brand">appprotectt//bypass</a>
+  <div class="nav-right">
+    <a href="https://github.com/okskaok3-hub/appprotectt-bypass-research" class="nav-link" target="_blank" rel="noopener">GitHub</a>
+    <div style="position:relative">
+      <button class="theme-btn" id="themeToggle" aria-label="Change theme">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
+        <span id="themeLabel">Dark</span>
+      </button>
+      <div class="theme-menu" id="themeMenu">
+        <button class="theme-opt active" data-t="dark">Dark</button>
+        <button class="theme-opt" data-t="light">Light</button>
+        <button class="theme-opt" data-t="glass">Glass</button>
+        <button class="theme-opt" data-t="solarized">Solarized</button>
+        <button class="theme-opt" data-t="hacker">Hacker</button>
+      </div>
     </div>
   </div>
-</nav>
+</div></nav>
 
 <div class="page">
 <article>
 
-<!-- Title & metadata -->
-<header style="padding:4rem 0 0">
-<h1>Defeating AppProtectt:<br>5-Layer Android RASP Bypass</h1>
-<p style="color:var(--text-muted);font-size:1.05rem;margin-bottom:1.2rem;max-width:640px">Reverse engineering a commercial 5-layer Android RASP SDK protecting a production fintech app — from jadx decompilation through native binary analysis to a working Frida bypass.</p>
-<div class="meta">
-  <span>Dec 30, 2026</span>
-  <span class="meta-sep">&middot;</span>
-  <span>25 min read</span>
-  <span class="meta-sep">&middot;</span>
-  <span class="tag">android</span>
-  <span class="tag">frida</span>
-  <span class="tag">reverse-engineering</span>
-</div>
+<header style="padding:3.5rem 0 0">
+  <h1>Defeating AppProtectt:<br>5-Layer Android RASP Bypass</h1>
+  <p style="font-size:1.05rem;max-width:640px;margin-bottom:1rem">Reverse engineering a commercial 5-layer Android RASP SDK protecting a production fintech app — from jadx decompilation through zword native analysis to a working Frida bypass that defeats every protection layer.</p>
+  <div class="meta">
+    <span>Dec 30, 2026</span><span class="meta-dot"></span>
+    <span>25 min read</span><span class="meta-dot"></span>
+    <span class="tag">android</span><span class="tag">frida</span><span class="tag">rasp</span><span class="tag">reverse-engineering</span>
+  </div>
 </header>
 
-<!-- Target Application -->
+<details class="toc-mob">
+  <summary>Table of Contents</summary>
+  <a href="#target">Target Application</a>
+  <a href="#vendor">Vendor</a>
+  <a href="#arch">Protection Architecture</a>
+  <a href="#layers">Five Protection Layers</a>
+  <a href="#l1" class="sub">Layer 1: Emulator Detection</a>
+  <a href="#l2" class="sub">Layer 2: Integrity Check</a>
+  <a href="#l3" class="sub">Layer 3: Detector Threads</a>
+  <a href="#l4" class="sub">Layer 4: Rule Engine</a>
+  <a href="#l5" class="sub">Layer 5: Third-Party SDKs</a>
+  <a href="#bypass">Bypass Walkthrough</a>
+  <a href="#script">Full Script</a>
+  <a href="#addrs">Key Addresses</a>
+  <a href="#tools">Tools</a>
+</details>
+
+<!-- ═══ Target ═══ -->
 <h2 id="target">Target Application</h2>
 
 <p><strong>Aspora</strong> (<code>tech.vance.app</code>) is a UK FCA-regulated fintech app for remittances to India, published by Real Transfer Limited on Google Play. The APK is delivered as split APKs: <code>base.apk</code>, <code>split_en.apk</code>, <code>split_x86_64.apk</code>, <code>split_xxhdpi.apk</code>. The native protection libraries live inside <code>split_x86_64.apk</code>, loaded directly from the APK file (16 KB aligned, uncompressed) — not extracted to disk.</p>
@@ -304,7 +283,7 @@ footer{border-top:1px solid var(--border);padding:2rem 0;text-align:center;font-
 
 <p>The protection initializes during <code>Application.onCreate</code> via Hilt dependency injection:</p>
 
-<div class="code-wrap"><span class="code-lang">jadx — AppProtectInitializer</span>
+<div class="codeblock"><span class="codeblock-label">jadx</span><button class="copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
 <pre><code>VanceApp.onCreate()
   → AppProtectInitializer.create(context)
     → ReleaseAppProtectRuntime.initialize(application, deviceDetails)
@@ -314,18 +293,18 @@ footer{border-top:1px solid var(--border);padding:2rem 0;text-align:center;font-
         → C44913g.m51385m(...)                <span class="cm">// the gatekeeper</span></code></pre>
 </div>
 
-<!-- Vendor -->
+<!-- ═══ Vendor ═══ -->
 <h2 id="vendor">Vendor</h2>
 
-<div class="vendor-grid">
+<div class="vg">
   <div>
     <h3 style="margin-top:0">Protectt.ai Labs Pvt. Ltd.</h3>
-    <dl class="vendor-facts">
+    <dl>
       <dt>Founded</dt><dd>2018</dd>
       <dt>HQ</dt><dd>Mumbai, India</dd>
       <dt>Founders</dt><dd>Manish Mimani, Mohanraj Selvaraj</dd>
       <dt>Market</dt><dd>BFSI, fintech, government</dd>
-      <dt>Claims</dt><dd>150+ runtime controls, &lt;2 MB, sub-50ms</dd>
+      <dt>Claims</dt><dd>150+ runtime controls</dd>
       <dt>Listed</dt><dd>AWS & Microsoft Marketplaces</dd>
       <dt>Web</dt><dd><a href="https://protectt.ai">protectt.ai</a></dd>
     </dl>
@@ -335,19 +314,19 @@ footer{border-top:1px solid var(--border);padding:2rem 0;text-align:center;font-
     <table>
       <thead><tr><th>Marketed</th><th>Reversed</th><th></th></tr></thead>
       <tbody>
-        <tr><td>"150+ autonomous runtime controls"</td><td>5 layers: native abort, integrity gate, detector threads, rule engine, 3rd-party SDKs</td><td class="check-col">✓</td></tr>
-        <tr><td>"Configure Policies — Block, Warn, Log, Close"</td><td>Server rule engine (ruleid 47/250/1036) → <code>System.exit(0)</code></td><td class="check-col">✓</td></tr>
-        <tr><td>"OTA policy updates"</td><td><code>ReleaseAppProtectRuntime</code> processes server rules dynamically</td><td class="check-col">✓</td></tr>
-        <tr><td>"Anti-hooking"</td><td>Frida Gum detector (<code>sub_7da20</code>), linker detector (<code>sub_7d520</code>)</td><td class="check-col">✓</td></tr>
-        <tr><td>"Root detection"</td><td><code>sys.oem_unlock_allowed</code>, su paths, Magisk mount checks</td><td class="check-col">✓</td></tr>
-        <tr><td>"Emulator detection"</td><td><code>doInitV()</code> — Build.getRadioVersion, ro.product.*, sys.usb.configfs</td><td class="check-col">✓</td></tr>
-        <tr><td>"Single line integration"</td><td><code>AppProtectInitializer</code> via Hilt/AndroidX Startup</td><td class="check-col">✓</td></tr>
+        <tr><td>"150+ autonomous runtime controls"</td><td>5 layers: native abort, integrity gate, detector threads, rule engine, 3rd-party SDKs</td><td class="c-chk">✓</td></tr>
+        <tr><td>"Block, Warn, Log, Close"</td><td>Server rule engine (ruleid 47/250/1036) → <code>System.exit(0)</code></td><td class="c-chk">✓</td></tr>
+        <tr><td>"OTA policy updates"</td><td><code>ReleaseAppProtectRuntime</code> processes server rules</td><td class="c-chk">✓</td></tr>
+        <tr><td>"Anti-hooking"</td><td>Frida Gum detector (<code>sub_7da20</code>), linker detector (<code>sub_7d520</code>)</td><td class="c-chk">✓</td></tr>
+        <tr><td>"Root detection"</td><td><code>sys.oem_unlock_allowed</code>, su paths, Magisk mounts</td><td class="c-chk">✓</td></tr>
+        <tr><td>"Emulator detection"</td><td><code>doInitV()</code> — Build.getRadioVersion, ro.product.*, sys.usb.configfs</td><td class="c-chk">✓</td></tr>
+        <tr><td>"Single line integration"</td><td><code>AppProtectInitializer</code> via Hilt/AndroidX Startup</td><td class="c-chk">✓</td></tr>
       </tbody>
     </table>
   </div>
 </div>
 
-<!-- Architecture -->
+<!-- ═══ Architecture ═══ -->
 <h2 id="arch">Protection Architecture</h2>
 
 <p>Defense-in-depth across native and Java layers. Every check terminates the process on failure — but every termination path is client-side.</p>
@@ -418,15 +397,14 @@ footer{border-top:1px solid var(--border);padding:2rem 0;text-align:center;font-
   </svg>
 </div>
 
-<!-- Five Protection Layers -->
+<!-- ═══ Five Layers ═══ -->
 <h2 id="layers">Five Protection Layers — The Actual Code</h2>
 
-<!-- Layer 1 -->
-<h3 id="layer1">Layer 1: Native Emulator Detection <span class="layer-lib">libfqvsvgwg.so</span></h3>
+<h3 id="l1">Layer 1: Native Emulator Detection <span class="lib-chip">libfqvsvgwg.so</span></h3>
 
 <p>The JNI entry <code>Java_klo_yui_bnm_NativeInteractor_doInitV</code> at <code>0x53e10</code> is a 5-byte <code>jmp</code> to <code>sub_517b0</code>. Here's what zword decompiled from the native binary:</p>
 
-<div class="code-wrap"><span class="code-lang">zword — sub_517b0 (doInitV body)</span>
+<div class="codeblock"><span class="codeblock-label">zword — doInitV</span><button class="copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
 <pre><code><span class="ty">uint64_t</span> <span class="fn">sub_517b0</span>(<span class="ty">uint64_t</span> *rdi) {
     <span class="cm">// Step 1: Get Build.getRadioVersion() via JNI</span>
     <span class="ty">uint64_t</span> v1 = (**(rdi + <span class="num">0x30</span>))(rdi, <span class="str">"android/os/Build"</span>);
@@ -457,7 +435,7 @@ footer{border-top:1px solid var(--border);padding:2rem 0;text-align:center;font-
 
 <p><code>sub_50f30</code> reads <code>ro.product.brand</code>, <code>ro.product.device</code>, <code>ro.build.fingerprint</code> and matches against known emulator values. But the gatekeeper java code reveals a shortcut:</p>
 
-<div class="code-wrap"><span class="code-lang">jadx — the debuggable escape hatch</span>
+<div class="codeblock"><span class="codeblock-label">jadx</span><button class="copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
 <pre><code><span class="cm">// If the app is debuggable, skip ALL native protection</span>
 Application app = <span class="kw">this</span>.f128288a;
 <span class="kw">if</span> ((app.getApplicationInfo().flags & <span class="num">2</span>) != <span class="num">0</span>) {   <span class="cm">// FLAG_DEBUGGABLE</span>
@@ -470,14 +448,13 @@ Application app = <span class="kw">this</span>.f128288a;
 <span class="kw">new</span> Timer().schedule(<span class="kw">new</span> C44742l(<span class="kw">this</span>, <span class="num">1</span>), <span class="num">3000</span>L);</code></pre>
 </div>
 
-<div class="bypass-callout"><strong>Bypass:</strong> <code>setprop sys.oem_unlock_allowed 1</code> + <code>setprop sys.usb.configfs 1</code> so <code>sub_506d0</code> returns <code>"TRUE"</code> instead of <code>"NOT GETTING"</code>. Then <code>Interceptor.replace(base+0x50f30, return_0)</code> to kill the fingerprint check. The emulator-detection function completes without calling <code>abort()</code>.</div>
+<div class="bypass"><b>Bypass:</b> <code>setprop sys.oem_unlock_allowed 1</code> + <code>setprop sys.usb.configfs 1</code> so <code>sub_506d0</code> returns <code>"TRUE"</code> instead of <code>"NOT GETTING"</code>. Then <code>Interceptor.replace(base+0x50f30, return_0)</code> to kill the fingerprint check. The emulator-detection function completes without calling <code>abort()</code>.</div>
 
-<!-- Layer 2 -->
-<h3 id="layer2">Layer 2: Version-Gated Integrity Check <span class="layer-lib">rrr()</span></h3>
+<h3 id="l2">Layer 2: Version-Gated Integrity Check <span class="lib-chip">rrr()</span></h3>
 
-<p>When the native libraries load, <code>NativeInteractor</code>'s static initializer calls <code>checkManager()</code>. Here's the actual decompiled Java:</p>
+<p>When the native libraries load, <code>NativeInteractor</code>'s static initializer calls <code>checkManager()</code>:</p>
 
-<div class="code-wrap"><span class="code-lang">jadx — NativeInteractor.checkManager()</span>
+<div class="codeblock"><span class="codeblock-label">jadx</span><button class="copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
 <pre><code><span class="kw">public final void</span> <span class="fn">checkManager</span>() {
     String str;
     <span class="kw">try</span> { str = <span class="fn">rrr</span>(); }                       <span class="cm">// native call → libwueszxzj.so:0x72680</span>
@@ -504,23 +481,21 @@ Application app = <span class="kw">this</span>.f128288a;
 
 <p>The native function <code>rrr()</code> at offset <code>0x72680</code> in <code>libwueszxzj.so</code> is only 19 bytes — a tiny JNI function that returns a version string.</p>
 
-<div class="bypass-callout"><strong>Bypass:</strong> Replace <code>rrr()</code> with a NativeCallback that calls <code>JNIEnv→NewStringUTF(env, "4.13.0")</code> via vtable index 167 (offset <code>0x538</code> in JNIEnv function table). The checkManager gate is satisfied; none of the 12 crash paths are reached.</div>
+<div class="bypass"><b>Bypass:</b> Replace <code>rrr()</code> with a NativeCallback that calls <code>JNIEnv→NewStringUTF(env, "4.13.0")</code> via vtable index 167 (offset <code>0x538</code> in JNIEnv function table). The checkManager gate is satisfied; none of the 12 crash paths are reached.</div>
 
-<!-- Layer 3 -->
-<h3 id="layer3">Layer 3: Background Detector Threads <span class="layer-lib">libwueszxzj.so</span></h3>
+<h3 id="l3">Layer 3: Background Detector Threads <span class="lib-chip">libwueszxzj.so</span></h3>
 
 <p>During <code>JNI_OnLoad</code>, <code>libwueszxzj.so</code> spawns pthreads that scan for instrumentation. Here's the Frida Gum detector as decompiled by zword:</p>
 
-<div class="code-wrap"><span class="code-lang">zword — sub_7da20 (Gum detector)</span>
+<div class="codeblock"><span class="codeblock-label">zword — Gum detector</span><button class="copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
 <pre><code><span class="kw">void</span> <span class="fn">sub_7da20</span>() {
-    <span class="cm">// Decode obfuscated path: "/rtqe/ugnh/vcum==" → something like "/proc/self/maps"</span>
+    <span class="cm">// Decode obfuscated path: "/rtqe/ugnh/vcum==" → "/proc/self/maps"</span>
     DIR *v1 = opendir(<span class="fn">sub_68980</span>(<span class="str">"/rtqe/ugnh/vcum=="</span>));
 
     <span class="kw">if</span> (v1 == <span class="num">0</span>) {
-        <span class="cm">// No directory → try secondary checks</span>
         <span class="kw">if</span> ((<span class="ty">uint8_t</span>)<span class="fn">sub_725f0</span>(?) != <span class="num">0</span>) {         <span class="cm">// Gum library detected</span>
             __android_log_print(<span class="num">4</span>, <span class="str">"AppProtectt"</span>, <span class="str">"G-M..1.1"</span>);
-            <span class="fn">sub_6d370</span>(<span class="str">"gum"</span>);                    <span class="cm">// log detection type</span>
+            <span class="fn">sub_6d370</span>(<span class="str">"gum"</span>);
             <span class="fn">exit</span>(<span class="num">1</span>);                               <span class="cm">// ← KILL</span>
         }
         <span class="kw">if</span> ((<span class="ty">uint8_t</span>)<span class="fn">sub_69000</span>(<span class="fn">sub_68980</span>(<span class="str">"qrgpfkt=="</span>)) != <span class="num">0</span>) {
@@ -528,7 +503,6 @@ Application app = <span class="kw">this</span>.f128288a;
             <span class="fn">sub_6d370</span>(<span class="str">"gum"</span>);
             <span class="fn">exit</span>(<span class="num">1</span>);                               <span class="cm">// ← KILL</span>
         }
-        <span class="cm">// Last resort: check global flag, set "LEO", trigger breakpoint</span>
         <span class="kw">if</span> (strcmp(g_ff360, <span class="str">"not found"</span>) == <span class="num">0</span>) {
             g_ff360 = <span class="str">"LEO"</span>;
             <span class="fn">sub_6d370</span>(<span class="str">"gum"</span>);
@@ -540,22 +514,16 @@ Application app = <span class="kw">this</span>.f128288a;
 }</code></pre>
 </div>
 
-<p>Three functions form the detection core — all share the same <code>exit(1)</code> kill pattern:</p>
+<p>Three functions form the detection core — all share the same <code>exit(1)</code> kill pattern:
+<code>sub_7da20</code> Frida Gum · <code>sub_7d520</code> linker/injected libs · <code>sub_67f50</code> signal handlers. Thread entry at <code>0x75600</code> calls both. String decoder <code>sub_68980</code> uses base64-like encoding for obfuscated paths.</p>
 
-<p style="font-family:var(--mono);font-size:.85rem;color:var(--text-dim);margin:.5rem 0 1rem">
-  <code>sub_7da20</code> Frida Gum (exit at <code>0x7e052</code>) · <code>sub_7d520</code> linker/injected libs (exit at <code>0x7d8ac</code>) · <code>sub_67f50</code> signal handlers (exit at <code>0x683d9</code>)
-</p>
+<div class="bypass"><b>Bypass:</b> Hook <code>pthread_create</code> at script load (before <code>device.resume()</code>). Check if <code>start_routine</code> falls within <code>libwueszxzj</code>'s address range. If yes, substitute a dummy <code>NativeCallback</code>. Both detector threads are neutered before executing.</div>
 
-<p>Thread entry at <code>0x75600</code> calls both <code>sub_7da20</code> and <code>sub_7d520</code>. String decoder <code>sub_68980</code> uses base64-like encoding for obfuscated paths.</p>
-
-<div class="bypass-callout"><strong>Bypass:</strong> Hook <code>pthread_create</code> at script load (before <code>device.resume()</code>). Check if <code>start_routine</code> falls within <code>libwueszxzj</code>'s address range (<code>base..base+0xef000</code> from <code>/proc/self/maps</code>). If yes, substitute a dummy <code>NativeCallback</code> returning NULL. Both detector threads are blocked before executing. No watchdog detects their absence.</div>
-
-<!-- Layer 4 -->
-<h3 id="layer4">Layer 4: Java Rule Engine <span class="layer-lib">NativeInteractor</span></h3>
+<h3 id="l4">Layer 4: Java Rule Engine <span class="lib-chip">NativeInteractor</span></h3>
 
 <p>The Java class <code>klo.yui.bnm.NativeInteractor</code> exposes detection getters that report to a server-side rules engine:</p>
 
-<div class="code-wrap"><span class="code-lang">jadx — NativeInteractor detection getters</span>
+<div class="codeblock"><span class="codeblock-label">jadx</span><button class="copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
 <pre><code>getDetectIsFridaRunning() → str1000()     <span class="cm">// must equal getStrF1() sentinel</span>
 getFridaSoLoadedFlag()    → str1003()     <span class="cm">// expected: "G"</span>
 isMagiskMountPathIdentify() → iMP()       <span class="cm">// expected: false</span>
@@ -566,65 +534,59 @@ sessionVerify()           → str1004()     <span class="cm">// "failed" avoids 
 appInteg007(ctx)          → getAI007()    <span class="cm">// non-empty non-"null"</span></code></pre>
 </div>
 
-<p>The exit coroutine <code>Uy.v.invokeSuspend</code> calls <code>System.exit(0)</code> on the main thread when rule conditions match (e.g. <code>ruleid == 1036 && sessionVerify() != "failed"</code>).</p>
+<p>The exit coroutine <code>Uy.v.invokeSuspend</code> calls <code>System.exit(0)</code> on the main thread when rule conditions match.</p>
 
-<div class="bypass-callout"><strong>Bypass:</strong> Hook <code>System.exit(int)</code> and <code>Runtime.exit(int)</code> as no-ops in <code>Java.perform</code>. Two lines. All Java-side kill paths are neutralized.</div>
+<div class="bypass"><b>Bypass:</b> Hook <code>System.exit(int)</code> and <code>Runtime.exit(int)</code> as no-ops in <code>Java.perform</code>. Two lines. All Java-side kill paths are neutralized.</div>
 
-<!-- Layer 5 -->
-<h3 id="layer5">Layer 5: Third-Party SDKs <span class="layer-lib">Talsec + RootBeer</span></h3>
+<h3 id="l5">Layer 5: Third-Party SDKs <span class="lib-chip">Talsec + RootBeer</span></h3>
 
-<p>Talsec RASP (<code>libsecurity.so</code>, contains string <code>LIBFRIDAH</code>) and RootBeer (<code>libtoolChecker.so</code>, bundled via Sumsub KYC SDK at <code>com.sumsub.sns.internal.util.root.C33280a</code>) provide independent root/hook detection. Both report through the same <code>System.exit</code> termination path — already hooked.</p>
+<p>Talsec RASP (<code>libsecurity.so</code>, contains string <code>LIBFRIDAH</code>) and RootBeer (<code>libtoolChecker.so</code>, bundled via Sumsub KYC SDK) provide independent root/hook detection. Both report through the same <code>System.exit</code> termination path.</p>
 
-<div class="bypass-callout"><strong>Bypass:</strong> Already covered by the System.exit no-op. Same kill path, same hook.</div>
+<div class="bypass"><b>Bypass:</b> Already covered by the System.exit no-op.</div>
 
-<!-- Bypass Walkthrough -->
+<!-- ═══ Bypass Walkthrough ═══ -->
 <h2 id="bypass">Bypass Walkthrough</h2>
 
-<p>The bypass went through 17 iterations (v1 through v17). Key discoveries along the way:</p>
+<p>The bypass went through 17 iterations. Five problems that defined the approach:</p>
 
-<div class="problem-title">Problem 1 — App crashes before Java hooks fire</div>
-<p><code>SIGABRT</code> at <code>libfqvsvgwg.so+0x51fff</code> before <code>Java.perform</code> runs. Spawn gating (<code>device.spawn</code> → script load → <code>device.resume</code>) doesn't help because <code>Java.perform</code> only executes after resume, but <code>doInitV</code> fires during <code>Application.onCreate</code>. <strong>Solution:</strong> install native hooks at script load time (before resume), use <code>Java.perform</code> only for the System.exit fallback.</p>
+<p class="prob">Problem 1 — App crashes before Java hooks fire</p>
+<p><code>SIGABRT</code> at <code>libfqvsvgwg.so+0x51fff</code> before <code>Java.perform</code> runs. Spawn gating doesn't help: <code>Java.perform</code> only executes after resume, but <code>doInitV</code> fires during <code>Application.onCreate</code>. <strong>Solution:</strong> install native hooks at script load time (before resume), use <code>Java.perform</code> only for the System.exit fallback.</p>
 
-<div class="problem-title">Problem 2 — Can't find module base</div>
-<p><code>Process.enumerateModules()</code> doesn't list APK-embedded .so files. <code>Module.findModuleByAddress()</code> returns null during dlopen. <strong>Solution:</strong> parse <code>/proc/self/maps</code> inside the <code>android_dlopen_ext</code> <code>onLeave</code> hook. Match <code>split_config.x86_64.apk</code> executable mapping at known file offsets (<code>0xa5c000</code> for libfqvsvgwg, <code>0x2db4000</code> for libwueszxzj). Since ELF <code>p_vaddr = 0</code>, module base = mapping start address.</p>
+<p class="prob">Problem 2 — Can't find module base</p>
+<p><code>Process.enumerateModules()</code> doesn't list APK-embedded .so files. <strong>Solution:</strong> parse <code>/proc/self/maps</code> inside the <code>android_dlopen_ext</code> <code>onLeave</code> hook. Match <code>split_config.x86_64.apk</code> executable mapping at known file offsets (<code>0xa5c000</code> for libfqvsvgwg, <code>0x2db4000</code> for libwueszxzj).</p>
 
-<div class="problem-title">Problem 3 — Memory.patchCode() fails</div>
-<p><code>Memory.patchCode()</code> and <code>Memory.protect('rwx') + writeU8</code> on APK-mapped .so code pages failed with access violations or silent no-ops, even though <code>Memory.protect</code> returned true. These are file-backed mappings. <strong>Solution:</strong> <code>Interceptor.replace()</code> works because Frida uses its own patching mechanism that handles this case.</p>
+<p class="prob">Problem 3 — Memory.patchCode() fails</p>
+<p><code>Memory.patchCode()</code> and <code>Memory.protect('rwx')</code> on APK-mapped .so code pages failed with access violations. These are file-backed mappings; the kernel ignores write permissions. <strong>Solution:</strong> <code>Interceptor.replace()</code> works because Frida uses its own patching mechanism.</p>
 
-<div class="problem-title">Problem 4 — EGL crash from stale dlopen hooks</div>
-<p>Keeping <code>dlopen</code>/<code>android_dlopen_ext</code> hooks attached caused RenderThread crashes: SIGSEGV in <code>libEGL.so egl_display_t::initialize</code>, <code>EGL_NOT_INITIALIZED</code> errors. Tried GPU modes <code>auto</code>, <code>swiftshader</code>, <code>software</code>, <code>swangle</code>, <code>host</code> — most failed. <strong>Solution:</strong> detach both dlopen hooks once both target libs are patched. EGL then initializes normally.</p>
+<p class="prob">Problem 4 — EGL crash from stale dlopen hooks</p>
+<p>Keeping <code>dlopen</code> hooks attached caused RenderThread SIGSEGV in <code>libEGL.so</code>. Tried 5 GPU modes. <strong>Solution:</strong> detach both dlopen hooks once both target libs are patched.</p>
 
-<div class="problem-title">Problem 5 — JNI_OnLoad thread race</div>
-<p>Detector threads spawn during <code>JNI_OnLoad</code> (inside <code>dlopen</code>, before our <code>onLeave</code> patch runs). The thread can reach <code>exit(1)</code> before we replace its function. Tried replacing native <code>exit</code>/<code>_exit</code> with <code>pthread_exit(NULL)</code> — caused <code>SIGTRAP</code>/<code>SIGSEGV</code> (thread continued past exit to <code>__stack_chk_fail</code>). <strong>Solution:</strong> hook <code>pthread_create</code> at script load time. If <code>start_routine</code> falls within libwueszxzj's range, swap in a dummy.</p>
+<p class="prob">Problem 5 — JNI_OnLoad thread race</p>
+<p>Detector threads spawn during <code>JNI_OnLoad</code> (inside <code>dlopen</code>, before our <code>onLeave</code> patch runs). Tried replacing <code>exit</code>/<code>_exit</code> with <code>pthread_exit(NULL)</code> — caused <code>SIGTRAP</code>/<code>SIGSEGV</code>. <strong>Solution:</strong> hook <code>pthread_create</code> at script load. If <code>start_routine</code> falls within libwueszxzj's range, swap in a dummy.</p>
 
-<div class="note"><strong>Frida version:</strong> 17.8.2 broke the Java bridge — <code>Java.perform</code> throws <code>ReferenceError: 'Java' is not defined</code>. Must use <strong>16.7.19</strong> (both Python package and frida-server). Also: <code>frida-ps</code> working doesn't prove frida-server is alive (Frida 17 helper mode). Verify with <code>adb shell ps -A | grep frida</code>.</div>
+<div class="warn"><b>Frida version:</b> 17.8.2 broke the Java bridge — <code>Java.perform</code> throws <code>ReferenceError</code>. Must use <strong>16.7.19</strong> (both Python package and frida-server).</div>
 
-<!-- Full Script -->
-<h2 id="script">Complete Frida Bypass Script (v17)</h2>
+<!-- ═══ Full Script ═══ -->
+<h2 id="script">Complete Frida Bypass Script</h2>
 
-<p>The actual working script. Run via spawn-gated Python launcher: <code>python launcher.py -d emulator-5554 -s bypass-v17.js -p tech.vance.app</code></p>
+<p>Run via spawn-gated launcher: <code>python launcher.py -d emulator-5554 -s bypass-v17.js -p tech.vance.app</code></p>
 
-<div class="code-wrap"><span class="code-lang">bypass-v17.js</span>
+<div class="codeblock"><span class="codeblock-label">bypass-v17.js</span><button class="copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
 <pre><code><span class="cm">// bypass-v17.js — AppProtectt 5-layer bypass for Aspora (tech.vance.app)</span>
 <span class="cm">// Frida 16.7.19 | spawn-gated | Android 13 API 33 x86_64</span>
 
 <span class="kw">function</span> <span class="fn">sendLog</span>(m) { console.log(<span class="str">"[v17] "</span> + m); send({type:<span class="str">"log"</span>, msg:m}); }
 
-<span class="cm">// ═══════════════════════════════════════════════════════════════════</span>
-<span class="cm">// PHASE 1: Block detector threads (must run BEFORE dlopen/resume)</span>
-<span class="cm">// ═══════════════════════════════════════════════════════════════════</span>
+<span class="cm">// ═══ PHASE 1: Block detector threads (before dlopen/resume) ═══</span>
 
-<span class="cm">// Find libwueszxzj.so base from /proc/self/maps</span>
-<span class="cm">// APK-embedded .so files don't appear in Process.enumerateModules()</span>
 <span class="kw">function</span> <span class="fn">_wueszxzjBase</span>() {
     <span class="kw">try</span> {
         <span class="kw">var</span> lines = File.readAllText(<span class="str">"/proc/self/maps"</span>).split(<span class="str">"\n"</span>);
         <span class="kw">for</span> (<span class="kw">var</span> i = <span class="num">0</span>; i &lt; lines.length; i++) {
             <span class="kw">var</span> l = lines[i];
             <span class="kw">if</span> (l.indexOf(<span class="str">"split_config.x86_64.apk"</span>) === -<span class="num">1</span>) <span class="kw">continue</span>;
-            <span class="kw">var</span> p = l.split(<span class="op">/</span>\s+<span class="op">/</span>);
+            <span class="kw">var</span> p = l.split(<span class="cm">/</span>\s+<span class="cm">/</span>);
             <span class="kw">if</span> (p.length &lt; <span class="num">6</span>) <span class="kw">continue</span>;
-            <span class="cm">// Match executable mapping at file offset 0x2db4000</span>
             <span class="kw">if</span> (p[<span class="num">1</span>].indexOf(<span class="str">"x"</span>) !== -<span class="num">1</span> &amp;&amp;
                 parseInt(p[<span class="num">2</span>], <span class="num">16</span>) === <span class="num">0x2db4000</span>)
                 <span class="kw">return</span> ptr(<span class="str">"0x"</span> + p[<span class="num">0</span>].split(<span class="str">"-"</span>)[<span class="num">0</span>]);
@@ -633,7 +595,6 @@ appInteg007(ctx)          → getAI007()    <span class="cm">// non-empty non-"n
     <span class="kw">return null</span>;
 }
 
-<span class="cm">// Check if address falls within libwueszxzj code range (0xef000 bytes)</span>
 <span class="kw">function</span> <span class="fn">_inWueszxzj</span>(addr) {
     <span class="kw">var</span> base = _wueszxzjBase();
     <span class="kw">if</span> (!base) <span class="kw">return false</span>;
@@ -641,9 +602,7 @@ appInteg007(ctx)          → getAI007()    <span class="cm">// non-empty non-"n
     <span class="kw">return</span> off.compare(ptr(<span class="num">0</span>)) >= <span class="num">0</span> &amp;&amp; off.compare(ptr(<span class="num">0xef000</span>)) &lt; <span class="num">0</span>;
 }
 
-<span class="cm">// Hook pthread_create — if start_routine is in libwueszxzj, replace with dummy</span>
 <span class="kw">var</span> _pc = Module.findExportByName(<span class="kw">null</span>, <span class="str">"pthread_create"</span>);
-sendLog(<span class="str">"pthread_create="</span> + _pc);
 <span class="kw">var</span> _dummyStart = <span class="kw">new</span> NativeCallback(
     <span class="kw">function</span>(arg) { sendLog(<span class="str">"dummy detector thread exiting"</span>); <span class="kw">return</span> NULL; },
     <span class="str">'pointer'</span>, [<span class="str">'pointer'</span>]);
@@ -652,14 +611,12 @@ Interceptor.attach(_pc, {
     onEnter: <span class="kw">function</span>(args) {
         <span class="kw">if</span> (_inWueszxzj(args[<span class="num">2</span>])) {
             sendLog(<span class="str">"blocking wueszxzj thread start="</span> + args[<span class="num">2</span>]);
-            args[<span class="num">2</span>] = _dummyStart;  <span class="cm">// neutered</span>
+            args[<span class="num">2</span>] = _dummyStart;
         }
     }
 });
 
-<span class="cm">// ═══════════════════════════════════════════════════════════════════</span>
-<span class="cm">// PHASE 2: Patch native libs as they load via dlopen hook</span>
-<span class="cm">// ═══════════════════════════════════════════════════════════════════</span>
+<span class="cm">// ═══ PHASE 2: Patch native libs as they load ═══</span>
 
 <span class="kw">var</span> versionStr = Memory.allocUtf8String(<span class="str">"4.13.0"</span>);
 
@@ -668,7 +625,7 @@ Interceptor.attach(_pc, {
     <span class="kw">for</span> (<span class="kw">var</span> i = <span class="num">0</span>; i &lt; maps.length; i++) {
         <span class="kw">var</span> l = maps[i];
         <span class="kw">if</span> (l.indexOf(<span class="str">"split_config.x86_64.apk"</span>) === -<span class="num">1</span>) <span class="kw">continue</span>;
-        <span class="kw">var</span> p = l.split(<span class="op">/</span>\s+<span class="op">/</span>);
+        <span class="kw">var</span> p = l.split(<span class="cm">/</span>\s+<span class="cm">/</span>);
         <span class="kw">if</span> (p.length &lt; <span class="num">6</span>) <span class="kw">continue</span>;
         <span class="kw">if</span> (p[<span class="num">1</span>].indexOf(<span class="str">"x"</span>) !== -<span class="num">1</span> &amp;&amp; parseInt(p[<span class="num">2</span>], <span class="num">16</span>) === off)
             <span class="kw">return</span> ptr(<span class="str">"0x"</span> + p[<span class="num">0</span>].split(<span class="str">"-"</span>)[<span class="num">0</span>]);
@@ -678,7 +635,6 @@ Interceptor.attach(_pc, {
 
 <span class="kw">var</span> seenFq = <span class="kw">false</span>, seenWu = <span class="kw">false</span>, dlListeners = [];
 
-<span class="cm">// Detach dlopen hooks once both libs patched — prevents EGL crash</span>
 <span class="kw">function</span> <span class="fn">maybeDetach</span>() {
     <span class="kw">if</span> (seenFq &amp;&amp; seenWu) {
         dlListeners.forEach(<span class="kw">function</span>(l) { l.detach(); });
@@ -689,10 +645,7 @@ Interceptor.attach(_pc, {
 <span class="kw">function</span> <span class="fn">hookFqvsvgwg</span>() {
     <span class="kw">if</span> (seenFq) <span class="kw">return</span>; seenFq = <span class="kw">true</span>;
     <span class="kw">var</span> base = findExecBase(<span class="num">0xa5c000</span>);
-    sendLog(<span class="str">"fqvsvgwg base="</span> + base);
     <span class="kw">if</span> (!base) <span class="kw">return</span>;
-
-    <span class="cm">// Replace sub_50f30 (emulator fingerprint check) → return 0</span>
     Interceptor.replace(base.add(<span class="num">0x50f30</span>),
         <span class="kw">new</span> NativeCallback(<span class="kw">function</span>() { <span class="kw">return</span> <span class="num">0</span>; }, <span class="str">'int'</span>, []));
     sendLog(<span class="str">"replaced 0x50f30"</span>);
@@ -702,10 +655,7 @@ Interceptor.attach(_pc, {
 <span class="kw">function</span> <span class="fn">hookWueszxzj</span>() {
     <span class="kw">if</span> (seenWu) <span class="kw">return</span>; seenWu = <span class="kw">true</span>;
     <span class="kw">var</span> base = findExecBase(<span class="num">0x2db4000</span>);
-    sendLog(<span class="str">"wueszxzj base="</span> + base);
     <span class="kw">if</span> (!base) <span class="kw">return</span>;
-
-    <span class="cm">// Replace rrr() → return "4.13.0" via JNI NewStringUTF (vtable index 167)</span>
     Interceptor.replace(base.add(<span class="num">0x72680</span>),
         <span class="kw">new</span> NativeCallback(<span class="kw">function</span>(env, thiz) {
             <span class="kw">var</span> vt = env.readPointer();
@@ -715,21 +665,16 @@ Interceptor.attach(_pc, {
             <span class="kw">return</span> f(env, versionStr);
         }, <span class="str">'pointer'</span>, [<span class="str">'pointer'</span>, <span class="str">'pointer'</span>]));
     sendLog(<span class="str">"replaced rrr"</span>);
-
-    <span class="cm">// No-op all three detector functions</span>
     <span class="kw">var</span> noop = <span class="kw">new</span> NativeCallback(<span class="kw">function</span>() {}, <span class="str">'void'</span>, []);
-    Interceptor.replace(base.add(<span class="num">0x7da20</span>), noop);    <span class="cm">// Gum detector</span>
-    sendLog(<span class="str">"replaced 0x7da20"</span>);
-    Interceptor.replace(base.add(<span class="num">0x7d520</span>),           <span class="cm">// linker detector</span>
+    Interceptor.replace(base.add(<span class="num">0x7da20</span>), noop);
+    Interceptor.replace(base.add(<span class="num">0x7d520</span>),
         <span class="kw">new</span> NativeCallback(<span class="kw">function</span>() {}, <span class="str">'void'</span>, []));
-    sendLog(<span class="str">"replaced 0x7d520"</span>);
-    Interceptor.replace(base.add(<span class="num">0x67f50</span>),           <span class="cm">// signal detector</span>
+    Interceptor.replace(base.add(<span class="num">0x67f50</span>),
         <span class="kw">new</span> NativeCallback(<span class="kw">function</span>() { <span class="kw">return</span> <span class="num">0</span>; }, <span class="str">'uint64'</span>, []));
-    sendLog(<span class="str">"replaced 0x67f50"</span>);
+    sendLog(<span class="str">"replaced detectors"</span>);
     maybeDetach();
 }
 
-<span class="cm">// Hook dlopen to trigger patches as libs load</span>
 <span class="kw">function</span> <span class="fn">handleDlopen</span>(path) {
     <span class="kw">if</span> (!path) <span class="kw">return</span>;
     <span class="kw">if</span> (path.indexOf(<span class="str">"fqvsvgwg"</span>) !== -<span class="num">1</span>) hookFqvsvgwg();
@@ -749,209 +694,146 @@ Interceptor.attach(_pc, {
     dlListeners.push(l);
 });
 
-<span class="cm">// ═══════════════════════════════════════════════════════════════════</span>
-<span class="cm">// PHASE 3: Java-side termination blocking (runs after resume)</span>
-<span class="cm">// ═══════════════════════════════════════════════════════════════════</span>
-
-<span class="kw">function</span> <span class="fn">stack</span>() {
-    <span class="kw">try</span> { <span class="kw">return</span> Java.use(<span class="str">"android.util.Log"</span>)
-        .getStackTraceString(Java.use(<span class="str">"java.lang.Exception"</span>).$new()); }
-    <span class="kw">catch</span>(e) { <span class="kw">return</span> <span class="str">"no stack"</span>; }
-}
+<span class="cm">// ═══ PHASE 3: Java-side termination blocking ═══</span>
 
 Java.perform(<span class="kw">function</span>() {
-    sendLog(<span class="str">"Java.perform started"</span>);
-
-    <span class="cm">// Block System.exit — catches SDK rule engine + integrity failures</span>
     Java.use(<span class="str">"java.lang.System"</span>).exit.implementation = <span class="kw">function</span>(code) {
-        sendLog(<span class="str">"BLOCKED System.exit("</span> + code + <span class="str">")\n"</span> + stack());
+        sendLog(<span class="str">"BLOCKED System.exit("</span> + code + <span class="str">")"</span>);
     };
-    sendLog(<span class="str">"hooked System.exit"</span>);
-
-    <span class="cm">// Block Runtime.exit — secondary path</span>
     Java.use(<span class="str">"java.lang.Runtime"</span>).exit.implementation = <span class="kw">function</span>(code) {
-        sendLog(<span class="str">"BLOCKED Runtime.exit("</span> + code + <span class="str">")\n"</span> + stack());
+        sendLog(<span class="str">"BLOCKED Runtime.exit("</span> + code + <span class="str">")"</span>);
     };
-    sendLog(<span class="str">"hooked Runtime.exit"</span>);
     sendLog(<span class="str">"JAVA_HOOKS_READY"</span>);
 });</code></pre>
 </div>
 
-<p>Expected log output when running:</p>
-
-<div class="code-wrap"><span class="code-lang">runtime output</span>
+<div class="codeblock"><span class="codeblock-label">runtime output</span>
 <pre><code>[v17] pthread_create=0x...
-[v17] hooked System.exit
-[v17] hooked Runtime.exit
 [v17] fqvsvgwg base=0x...
 [v17] replaced 0x50f30
-[v17] blocking wueszxzj thread start=0x...   <span class="cm">← first detector thread blocked</span>
-[v17] blocking wueszxzj thread start=0x...   <span class="cm">← second detector thread blocked</span>
+[v17] blocking wueszxzj thread start=0x...   <span class="cm">← detector thread neutered</span>
+[v17] blocking wueszxzj thread start=0x...   <span class="cm">← second thread neutered</span>
 [v17] wueszxzj base=0x...
 [v17] replaced rrr
-[v17] replaced 0x7da20
-[v17] replaced 0x7d520
-[v17] replaced 0x67f50
-[v17] detached dlopen hooks                  <span class="cm">← EGL can now initialize safely</span>
-[v17] Java.perform started
+[v17] replaced detectors
+[v17] detached dlopen hooks                  <span class="cm">← EGL safe</span>
 [v17] JAVA_HOOKS_READY
-[v17] BLOCKED System.exit(0)                 <span class="cm">← SDK rule engine tried to kill app</span>
-  at Uy.v.invokeSuspend(Unknown Source:49)
-  at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith
-  ...</code></pre>
+[v17] BLOCKED System.exit(0)                 <span class="cm">← rule engine killed</span></code></pre>
 </div>
 
-<!-- Addresses -->
+<!-- ═══ Addresses ═══ -->
 <h2 id="addrs">Key Addresses</h2>
 
-<p>All offsets relative to executable segment base. APK zip <code>data_start</code> (mmap offset) ≠ <code>header_offset</code>. ELF <code>p_vaddr = 0</code> → base = mapping start in <code>/proc/self/maps</code>.</p>
+<p>All offsets relative to executable segment base. ELF <code>p_vaddr = 0</code> → base = mapping start in <code>/proc/self/maps</code>.</p>
 
 <div style="overflow-x:auto">
   <table>
-    <thead><tr><th>Library</th><th>Offset</th><th>Function</th><th>Purpose</th><th>Bypass Action</th></tr></thead>
+    <thead><tr><th>Library</th><th>Offset</th><th>Function</th><th>Purpose</th><th>Action</th></tr></thead>
     <tbody>
-      <tr><td class="lib">libfqvsvgwg.so</td><td>0x53e10</td><td>doInitV (JNI)</td><td>5-byte jmp → 0x517b0</td><td></td></tr>
-      <tr><td class="lib">libfqvsvgwg.so</td><td>0x517b0</td><td>doInitV body</td><td>emulator checks (zword decompiled)</td><td></td></tr>
-      <tr><td class="lib">libfqvsvgwg.so</td><td>0x50f30</td><td>sub_50f30</td><td>ro.product.brand/device/fingerprint</td><td class="act">replace → return 0</td></tr>
-      <tr><td class="lib">libfqvsvgwg.so</td><td>0x506d0</td><td>sub_506d0</td><td>sys.oem_unlock_allowed reader</td><td class="act">setprop = 1</td></tr>
-      <tr><td class="lib">libfqvsvgwg.so</td><td>0x51ffb</td><td>call abort</td><td>PLT 0x88fa0</td><td></td></tr>
-      <tr><td class="lib">libwueszxzj.so</td><td>0x72680</td><td>rrr() — 19 bytes</td><td>version integrity gate</td><td class="act">replace → NewStringUTF("4.13.0")</td></tr>
-      <tr><td class="lib">libwueszxzj.so</td><td>0x75600</td><td>thread entry</td><td>detector thread start_routine</td><td class="act">blocked via pthread_create</td></tr>
-      <tr><td class="lib">libwueszxzj.so</td><td>0x7da20</td><td>sub_7da20</td><td>Frida Gum detector</td><td class="act">replace → no-op</td></tr>
-      <tr><td class="lib">libwueszxzj.so</td><td>0x7d520</td><td>sub_7d520</td><td>linker detector</td><td class="act">replace → no-op</td></tr>
-      <tr><td class="lib">libwueszxzj.so</td><td>0x67f50</td><td>sub_67f50</td><td>signal/integrity detector</td><td class="act">replace → return 0</td></tr>
-      <tr><td class="lib">libwueszxzj.so</td><td>0x68980</td><td>sub_68980</td><td>string decoder (obfuscated paths)</td><td></td></tr>
-      <tr><td class="lib">libwueszxzj.so</td><td>0x71780</td><td>dotTextFileHash</td><td>calls sub_67f50</td><td></td></tr>
-      <tr><td class="lib">libwueszxzj.so</td><td>0xecad0</td><td>PLT exit</td><td>exit(1) target</td><td></td></tr>
-      <tr><td class="lib">libapp.so</td><td>—</td><td>ReleaseAppProtectNativeBridge</td><td>JNI bridge (320 KB)</td><td></td></tr>
-      <tr><td class="lib">libsecurity.so</td><td>—</td><td>Talsec RASP</td><td>LIBFRIDAH string</td><td class="act">silenced via exit hook</td></tr>
-      <tr><td class="lib">libtoolChecker.so</td><td>—</td><td>RootBeer</td><td>root detection (Sumsub KYC)</td><td class="act">silenced via exit hook</td></tr>
+      <tr><td class="c-lib">libfqvsvgwg.so</td><td>0x53e10</td><td>doInitV (JNI)</td><td>5-byte jmp → 0x517b0</td><td></td></tr>
+      <tr><td class="c-lib">libfqvsvgwg.so</td><td>0x517b0</td><td>doInitV body</td><td>emulator checks (zword)</td><td></td></tr>
+      <tr><td class="c-lib">libfqvsvgwg.so</td><td>0x50f30</td><td>sub_50f30</td><td>fingerprint matcher</td><td class="c-act">→ return 0</td></tr>
+      <tr><td class="c-lib">libfqvsvgwg.so</td><td>0x506d0</td><td>sub_506d0</td><td>oem_unlock reader</td><td class="c-act">setprop = 1</td></tr>
+      <tr><td class="c-lib">libwueszxzj.so</td><td>0x72680</td><td>rrr()</td><td>version gate (19 bytes)</td><td class="c-act">→ "4.13.0"</td></tr>
+      <tr><td class="c-lib">libwueszxzj.so</td><td>0x75600</td><td>thread entry</td><td>start_routine</td><td class="c-act">pthread_create block</td></tr>
+      <tr><td class="c-lib">libwueszxzj.so</td><td>0x7da20</td><td>sub_7da20</td><td>Frida Gum detector</td><td class="c-act">→ no-op</td></tr>
+      <tr><td class="c-lib">libwueszxzj.so</td><td>0x7d520</td><td>sub_7d520</td><td>linker detector</td><td class="c-act">→ no-op</td></tr>
+      <tr><td class="c-lib">libwueszxzj.so</td><td>0x67f50</td><td>sub_67f50</td><td>signal detector</td><td class="c-act">→ return 0</td></tr>
+      <tr><td class="c-lib">libwueszxzj.so</td><td>0x68980</td><td>sub_68980</td><td>string decoder</td><td></td></tr>
+      <tr><td class="c-lib">libapp.so</td><td>—</td><td>NativeBridge</td><td>JNI bridge (320 KB)</td><td></td></tr>
+      <tr><td class="c-lib">libsecurity.so</td><td>—</td><td>Talsec</td><td>RASP</td><td class="c-act">exit hook</td></tr>
+      <tr><td class="c-lib">libtoolChecker.so</td><td>—</td><td>RootBeer</td><td>Sumsub KYC</td><td class="c-act">exit hook</td></tr>
     </tbody>
   </table>
 </div>
 
-<!-- Tools -->
+<!-- ═══ Tools ═══ -->
 <h2 id="tools">Tools</h2>
 
-<div class="tool-item">
-  <div class="tool-name">Frida<span class="tool-ver">16.7.19</span></div>
-  <div class="tool-desc">Dynamic instrumentation. Spawn-gated injection, <code>Interceptor.replace</code> for native, <code>Java.perform</code> for Java. Not 17.x — Java bridge is broken.</div>
-</div>
-<div class="tool-item">
-  <div class="tool-name">jadx</div>
-  <div class="tool-desc">Java/DEX decompiler. Recovered <code>NativeInteractor</code>, <code>checkManager()</code>, detection getters, <code>FLAG_DEBUGGABLE</code> escape, server rule flow.</div>
-</div>
-<div class="tool-item">
-  <div class="tool-name">Ghidra</div>
-  <div class="tool-desc">Native .so analysis. Identified <code>sub_50f30</code>, <code>rrr()</code>, detector functions, PLT stubs, JNI_OnLoad thread creation. Cross-referenced with zword decompilation.</div>
-</div>
-<div class="tool-item">
-  <div class="tool-name">zword<span class="tool-ver">MCP — 166 tools</span></div>
-  <div class="tool-desc">Native binary decompiler, mounted as an MCP server. Decompiled <code>doInitV</code> (402-line pseudocode), <code>sub_7da20</code> Gum detector, <code>sub_506d0</code> property reader, and all three detector functions to identify abort/exit call sites and control flow.</div>
-</div>
-<div class="tool-item">
-  <div class="tool-name">Android Emulator<span class="tool-ver">API 33 x86_64</span></div>
-  <div class="tool-desc">Rooted test environment (<code>google_apis</code>, GPU <code>auto</code>). The emulator is both the platform and the adversarial condition AppProtectt tries to detect.</div>
-</div>
-<div class="tool-item">
-  <div class="tool-name">adb</div>
-  <div class="tool-desc">System property manipulation (<code>setprop</code>), split APK installation (<code>install-multiple</code>), <code>logcat</code> monitoring, process management.</div>
-</div>
-<div class="tool-item">
-  <div class="tool-name">Python frida bindings</div>
-  <div class="tool-desc">Spawn-gated launcher: <code>device.spawn()</code> → load script → <code>device.resume()</code>. Keeps session alive indefinitely for persistent runtime analysis.</div>
-</div>
+<div class="tool"><span class="tool-nm">Frida</span><span class="tool-v">16.7.19</span><div class="tool-d">Dynamic instrumentation. Spawn-gated injection, <code>Interceptor.replace</code> for native, <code>Java.perform</code> for Java. Not 17.x — Java bridge is broken.</div></div>
+<div class="tool"><span class="tool-nm">jadx</span><div class="tool-d">Java/DEX decompiler. Recovered <code>NativeInteractor</code>, <code>checkManager()</code>, detection getters, server rule flow.</div></div>
+<div class="tool"><span class="tool-nm">Ghidra</span><div class="tool-d">Native .so analysis. Identified <code>sub_50f30</code>, <code>rrr()</code>, detector functions, PLT stubs, JNI_OnLoad thread creation.</div></div>
+<div class="tool"><span class="tool-nm">zword</span><span class="tool-v">MCP</span><div class="tool-d">Native binary decompiler (166 tools), mounted as an MCP server. Decompiled <code>doInitV</code>, Gum detector, property reader — all three detector functions with control flow.</div></div>
+<div class="tool"><span class="tool-nm">Android Emulator</span><span class="tool-v">API 33 x86_64</span><div class="tool-d">Rooted test environment. The emulator is both the platform and the adversarial condition AppProtectt tries to detect.</div></div>
+<div class="tool"><span class="tool-nm">adb</span><div class="tool-d">System property manipulation (<code>setprop</code>), split APK install, <code>logcat</code> monitoring.</div></div>
+<div class="tool"><span class="tool-nm">Python frida bindings</span><div class="tool-d">Spawn-gated launcher: <code>device.spawn()</code> → load script → <code>device.resume()</code>.</div></div>
 
 </article>
-</div>
 
-<!-- Sidebar TOC -->
+<!-- ═══ Sidebar TOC ═══ -->
 <nav class="toc" id="toc">
-  <div class="toc-title">On this page <span class="toc-pct" id="toc-pct">0%</span></div>
+  <div class="toc-head">
+    <span class="toc-title">Contents</span>
+    <span class="toc-pct" id="pct">0%</span>
+  </div>
+  <div class="toc-bar"><div class="toc-fill" id="fill"></div></div>
   <a href="#target">Target Application</a>
   <a href="#vendor">Vendor</a>
   <a href="#arch">Protection Architecture</a>
   <a href="#layers">Five Protection Layers</a>
-  <a href="#layer1">Layer 1: Emulator Detection</a>
-  <a href="#layer2">Layer 2: Integrity Check</a>
-  <a href="#layer3">Layer 3: Detector Threads</a>
-  <a href="#layer4">Layer 4: Rule Engine</a>
-  <a href="#layer5">Layer 5: Third-Party SDKs</a>
+  <a href="#l1" class="sub">Layer 1: Emulator Detection</a>
+  <a href="#l2" class="sub">Layer 2: Integrity Check</a>
+  <a href="#l3" class="sub">Layer 3: Detector Threads</a>
+  <a href="#l4" class="sub">Layer 4: Rule Engine</a>
+  <a href="#l5" class="sub">Layer 5: Third-Party SDKs</a>
   <a href="#bypass">Bypass Walkthrough</a>
   <a href="#script">Full Script</a>
   <a href="#addrs">Key Addresses</a>
   <a href="#tools">Tools</a>
 </nav>
+</div>
 
-<footer>
-  <p>research by okskaok3-hub · 2026 · responsible disclosure · educational purposes only</p>
-</footer>
+<button class="top-btn" id="top" aria-label="Back to top">
+  Top <svg viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+
+<footer>research by okskaok3-hub · 2026 · responsible disclosure · educational purposes only</footer>
 
 <script>
 (function(){
-  // Reading progress bar
-  var bar = document.getElementById('progress');
-  var pct = document.getElementById('toc-pct');
-
-  // TOC scroll tracking
-  var tocLinks = document.querySelectorAll('#toc a[href^="#"]');
-  var sections = [];
-  tocLinks.forEach(function(a){
-    var el = document.getElementById(a.getAttribute('href').slice(1));
-    if(el) sections.push({el:el, a:a});
-  });
+  /* ═══ Scroll tracking ═══ */
+  var bar=document.getElementById('bar'),pct=document.getElementById('pct'),
+      fill=document.getElementById('fill'),top=document.getElementById('top');
+  var tocLinks=document.querySelectorAll('#toc a[href^="#"]'),secs=[];
+  tocLinks.forEach(function(a){var e=document.getElementById(a.getAttribute('href').slice(1));if(e)secs.push({el:e,a:a})});
 
   function onScroll(){
-    var h = document.documentElement.scrollHeight - window.innerHeight;
-    var s = window.scrollY;
-    var p = h > 0 ? Math.min(Math.round(s / h * 100), 100) : 0;
-    bar.style.width = p + '%';
-    pct.textContent = p + '%';
-
-    // Highlight current section
-    var cur = null;
-    for(var i = 0; i < sections.length; i++){
-      if(sections[i].el.getBoundingClientRect().top <= 100) cur = sections[i];
-    }
-    tocLinks.forEach(function(a){ a.classList.remove('active'); });
-    if(cur) cur.a.classList.add('active');
+    var h=document.documentElement.scrollHeight-window.innerHeight,s=window.scrollY;
+    var p=h>0?Math.min(Math.round(s/h*100),100):0;
+    bar.style.width=p+'%';
+    pct.textContent=p+'%';
+    fill.style.width=p+'%';
+    top.classList.toggle('vis',s>600);
+    var cur=null;
+    for(var i=0;i<secs.length;i++){if(secs[i].el.getBoundingClientRect().top<=100)cur=secs[i]}
+    tocLinks.forEach(function(a){a.classList.remove('on')});
+    if(cur)cur.a.classList.add('on');
   }
-
-  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('scroll',onScroll,{passive:true});
   onScroll();
+  top.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
 
-  // Theme switcher
-  var themes = {dark:'Dark',light:'Light',glass:'Glass',solarized:'Solarized',hacker:'Hacker'};
-  var saved = localStorage.getItem('theme');
-  if(saved && themes[saved]) setTheme(saved); else setTheme('dark');
+  /* ═══ Theme ═══ */
+  var names={dark:'Dark',light:'Light',glass:'Glass',solarized:'Solarized',hacker:'Hacker'};
+  var saved=localStorage.getItem('theme');
+  if(saved&&names[saved])setTheme(saved);else setTheme('dark');
+  var toggle=document.getElementById('themeToggle'),menu=document.getElementById('themeMenu'),label=document.getElementById('themeLabel');
+  toggle.addEventListener('click',function(e){e.stopPropagation();menu.classList.toggle('open')});
+  document.querySelectorAll('.theme-opt').forEach(function(b){b.addEventListener('click',function(e){e.stopPropagation();setTheme(this.getAttribute('data-t'));menu.classList.remove('open')})});
+  document.addEventListener('click',function(){menu.classList.remove('open')});
+  function setTheme(t){document.documentElement.setAttribute('data-theme',t);localStorage.setItem('theme',t);label.textContent=names[t]||t;document.querySelectorAll('.theme-opt').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-t')===t)})}
 
-  var toggle = document.getElementById('theme-toggle');
-  var menu = document.getElementById('theme-menu');
-  var label = document.getElementById('theme-label');
-
-  toggle.addEventListener('click', function(e){
-    e.stopPropagation();
-    menu.classList.toggle('open');
-  });
-
-  document.querySelectorAll('.theme-opt').forEach(function(btn){
-    btn.addEventListener('click', function(e){
-      e.stopPropagation();
-      setTheme(this.getAttribute('data-theme'));
-      menu.classList.remove('open');
+  /* ═══ Copy buttons ═══ */
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var code=this.closest('.codeblock').querySelector('code');
+      navigator.clipboard.writeText(code.textContent).then(function(){
+        btn.classList.add('copied');
+        btn.querySelector('svg').innerHTML='<polyline points="20 6 9 17 4 12"/>';
+        setTimeout(function(){btn.classList.remove('copied');btn.querySelector('svg').innerHTML='<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>'}, 1500);
+      });
     });
   });
-
-  document.addEventListener('click', function(){ menu.classList.remove('open'); });
-
-  function setTheme(t){
-    document.documentElement.setAttribute('data-theme', t);
-    localStorage.setItem('theme', t);
-    if(label) label.textContent = themes[t] || t;
-    document.querySelectorAll('.theme-opt').forEach(function(b){
-      b.classList.toggle('active', b.getAttribute('data-theme') === t);
-    });
-  }
 })();
 </script>
 </body>
