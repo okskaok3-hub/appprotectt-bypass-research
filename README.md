@@ -4,7 +4,9 @@
 ![Frida](https://img.shields.io/badge/Frida-16.7.19-orange?logo=frida)
 ![Security Research](https://img.shields.io/badge/Security-Research-red)
 
-Research documenting the five-layer protection architecture of AppProtectt, a commercial Android anti-tamper SDK used by fintech applications. Includes a complete Frida-based bypass achieving full app functionality on a rooted emulator, along with six security findings.
+![Five concentric protection shields around an Android phone, pierced by green Frida hooks](docs/hero.webp)
+
+Research documenting the five-layer protection architecture of AppProtectt, a commercial Android anti-tamper SDK used by fintech applications. Includes a complete Frida-based bypass achieving full app functionality on a rooted emulator.
 
 ---
 
@@ -13,7 +15,6 @@ Research documenting the five-layer protection architecture of AppProtectt, a co
 - [Overview](#overview)
 - [Vendor — Protectt.ai](#vendor--protecttai)
 - [Protection Architecture](#protection-architecture)
-- [Security Findings](#security-findings)
 - [Bypass Techniques](#bypass-techniques)
 - [Tools Used](#tools-used)
 - [Repository Structure](#repository-structure)

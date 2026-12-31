@@ -365,3 +365,69 @@ python launcher.py -p <package_name> -s bypass.js
 | `libapp.so` | — | `ReleaseAppProtectNativeBridge` JNI |
 | `libsecurity.so` | — | Talsec native (`LIBFRIDAH`) |
 | `libtoolChecker.so` | — | RootBeer native |
+
+---
+
+## 9. What Would Have Stopped This — Play Integrity
+
+AppProtectt's five layers are all client-side. A production-grade defence
+additionally binds each sensitive server request to a Google Play Integrity
+verdict. Aspora makes no Play Integrity call; this section records what that
+would change.
+
+### How the verdict works
+
+The app requests an encrypted integrity token from Google Play services and
+forwards it to its own backend. The backend calls
+`playintegrity.googleapis.com` `decodeIntegrityToken` and receives a JSON
+payload with five sections:
+
+| Field | Values | Meaning |
+|---|---|---|
+| `requestDetails` | package, `requestHash` / `nonce`, timestamp | must match the original request |
+| `appIntegrity` | `PLAY_RECOGNIZED` / `UNRECOGNIZED_VERSION` / `UNEVALUATED` | binary + cert match Play records |
+| `deviceIntegrity` | `MEETS_DEVICE_INTEGRITY`, `MEETS_BASIC_INTEGRITY`, `MEETS_STRONG_INTEGRITY` (or empty) | device trust |
+| `accountDetails` | `LICENSED` / `UNLICENSED` / `UNEVALUATED` | Play entitlement |
+| `environmentDetails` | app-access risk, Play Protect | optional |
+
+### Verdict labels after the May 2025 change
+
+Android 13+ device verdicts now require **hardware-backed key attestation**
+(Android Platform Key Attestation from the TEE). Consequences:
+
+| Label | Android 13+ requirement | Rooted emulator |
+|---|---|---|
+| `MEETS_BASIC_INTEGRITY` | key attestation root of trust is Google's | usually achievable |
+| `MEETS_DEVICE_INTEGRITY` | locked bootloader + certified OEM image, hardware-backed | **fails** |
+| `MEETS_STRONG_INTEGRITY` | DEVICE + recent security patches, all partitions | **fails** |
+| *(empty)* | signs of tampering, hooking, root, emulator | **what a bypassed client gets** |
+
+### Why it closes the gap
+
+- The verdict is produced **server-side by Google** and verified by the
+  **app's own backend** — nothing on the device can be hooked to change it.
+- A Frida bypass of client checks is irrelevant: the server rejects the
+  request before touching business logic.
+- Binding the token with `requestHash` prevents replay; a missing token on
+  a sensitive endpoint (payment, KYC) is the tell.
+
+### Current bypass landscape (Dec 2026)
+
+| Tool | Status | Achieves |
+|---|---|---|
+| PlayIntegrityFork (osm0sis) v19 | maintained | BASIC verdict; legacy DEVICE on Android ≤12 |
+| PIF inject-s (KOWX712) v4.9 | maintained | same, ships no keybox |
+| TrickyStore + leaked keybox | until revoked | can fake DEVICE on 13+ with extracted attestation keys |
+| Emulator | — | no TEE → empty device verdict |
+
+The hardware attestation requirement means software-only spoofing no longer
+reaches `MEETS_DEVICE_INTEGRITY` on Android 13+.
+
+### Implementation checklist for the defender
+
+1. Request the token per sensitive action; send it with the request.
+2. Verify `requestDetails.requestHash` + timestamp freshness server-side.
+3. Check `appRecognitionVerdict == PLAY_RECOGNIZED`, `appLicensingVerdict == LICENSED`.
+4. Fail **closed** on errors — quota, Play services missing, empty verdict.
+5. Reject `isTestingResponse: true` in production.
+6. Require the verdict on every privileged endpoint, not just login.
