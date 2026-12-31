@@ -287,6 +287,7 @@ footer{max-width:720px;margin:0 auto;padding:3rem 1.5rem 2rem;border-top:1px sol
   <a href="#bypass">Bypass Walkthrough</a>
   <a href="#script">Full Script</a>
   <a href="#addrs">Key Addresses</a>
+  <a href="#auto">Automation Pipeline</a>
   <a href="#tools">Tools</a>
 </details>
 
@@ -763,6 +764,37 @@ Java.perform(<span class="kw">function</span>() {
   </table>
 </div>
 
+<!-- ═══ Automation ═══ -->
+<h2 id="auto">Automation Pipeline</h2>
+
+<p>The deterministic parts of this workflow are automated in the repository — the only manual step left is reverse-engineering a brand-new SDK build:</p>
+
+<div class="codeblock"><span class="codeblock-label">pipeline</span><button class="copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+<pre><code>APK set → fingerprint.py → signatures/appprotectt.json → generate_bypass.py → bypass.generated.js → pipeline.py --device → PASS/FAIL</code></pre>
+</div>
+
+<div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Script</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td class="c-lib">scripts/fingerprint.py</td><td>Static scan, no device: finds <code>ai.protectt</code> in DEX, classifies protection libs by content markers (names are randomized per build), extracts the SDK version, sha256-matches against the signature DB.</td></tr>
+      <tr><td class="c-lib">signatures/appprotectt.json</td><td>Per-binary signature DB — lib sha256 → offsets for the emulator and detector libraries. Seeded with the reversed 4.13.0 build.</td></tr>
+      <tr><td class="c-lib">scripts/generate_bypass.py</td><td>Rewrites the <code>CONFIG</code> block of <code>bypass.js</code> for a matched signature — no hand-editing of offsets.</td></tr>
+      <tr><td class="c-lib">scripts/pipeline.py</td><td>End-to-end orchestrator: fingerprint → match → generate → spawn-gated Frida launch → logcat verdict (PASS/FAIL) + JSON report.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="codeblock"><span class="codeblock-label">shell</span><button class="copy" aria-label="Copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+<pre><code><span class="cm"># static only — no device needed</span>
+python scripts/pipeline.py --apk-dir apk/ --dry-run
+
+<span class="cm"># full run on a rooted emulator with frida-server 16.7.19</span>
+python scripts/pipeline.py --apk-dir apk/ --device emulator-5554 --package tech.vance.app --install --report report.json</code></pre>
+</div>
+
+<p><strong>New SDK version?</strong> The pipeline identifies protection libraries by content markers, not names — library names are random 8-letter strings per build. When a lib hash is unknown the pipeline stops and prints the candidate hashes; reverse the two libs, add an entry to <code>signatures/appprotectt.json</code>, and re-run. The signature DB is the only manual step.</p>
+
 <!-- ═══ Tools ═══ -->
 <h2 id="tools">Tools</h2>
 
@@ -795,6 +827,7 @@ Java.perform(<span class="kw">function</span>() {
   <a href="#bypass">Bypass Walkthrough</a>
   <a href="#script">Full Script</a>
   <a href="#addrs">Key Addresses</a>
+  <a href="#auto">Automation Pipeline</a>
   <a href="#tools">Tools</a>
 </nav>
 </div>
