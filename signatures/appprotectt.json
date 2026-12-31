@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "sdk": "AppProtectt",
+  "notes": "Per-binary signature database. sha256 of each protection library identifies the build; offsets are x86_64. To add a new version: reverse the libs (Ghidra / zword), then append an entry here. The automation pipeline fills bypass.js CONFIG from a matching entry.",
+  "entries": [
+    {
+      "sdk_version": "4.13.0",
+      "app": "tech.vance.app",
+      "app_version": "9.0.27",
+      "arch": "x86_64",
+      "apk": "split_config.x86_64.apk",
+      "libs": {
+        "emulator": {
+          "name": "libfqvsvgwg.so",
+          "sha256": "af474a1dacd63e27944085c127639cb38f195a21b53666cabb58e87d162dba99",
+          "size": 586128,
+          "map_offset": "0xa5c000",
+          "fingerprint_check": "0x50f30"
+        },
+        "detector": {
+          "name": "libwueszxzj.so",
+          "sha256": "a0cdf0b589f6f67066a46e20b371edfe592500ca4e558dffdd19c41afe17fa95",
+          "size": 1015424,
+          "map_offset": "0x2db4000",
+          "size_mapped": "0xef000",
+          "rrr": "0x72680",
+          "version_string": "4.13.0",
+          "jni_new_string_utf_index": 167,
+          "detectors": ["0x7da20", "0x7d520"],
+          "detector_ret0": ["0x67f50"]
+        }
+      }
+    }
+  ]
+}

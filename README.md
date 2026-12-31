@@ -16,6 +16,7 @@ Research documenting the five-layer protection architecture of AppProtectt, a co
 - [Vendor — Protectt.ai](#vendor--protecttai)
 - [Protection Architecture](#protection-architecture)
 - [Bypass Techniques](#bypass-techniques)
+- [Automation Pipeline](#automation-pipeline)
 - [Tools Used](#tools-used)
 - [Repository Structure](#repository-structure)
 - [Disclaimer](#disclaimer)
@@ -121,6 +122,33 @@ See [`docs/ANALYSIS.md`](docs/ANALYSIS.md) for the full technical writeup and [`
 
 ---
 
+## Automation Pipeline
+
+The deterministic parts of the workflow are automated — everything except reverse-engineering a brand-new SDK version:
+
+```
+APK set → fingerprint.py → signatures/appprotectt.json → generate_bypass.py → bypass.generated.js → pipeline.py --device → PASS/FAIL
+```
+
+| Script | Role |
+|--------|------|
+| `scripts/fingerprint.py` | Static scan, no device: finds `ai.protectt` in DEX, classifies protection libs by marker strings, extracts the SDK version, sha256-matches against the signature DB |
+| `signatures/appprotectt.json` | Per-binary signature DB — lib sha256 → offsets (emulator lib + detector lib) |
+| `scripts/generate_bypass.py` | Rewrites the `CONFIG` block of `bypass.js` for a matched signature |
+| `scripts/pipeline.py` | End-to-end orchestrator: fingerprint → match → generate → spawn-gated Frida launch → logcat verdict |
+
+```bash
+# static only — no device needed
+python scripts/pipeline.py --apk-dir apk/ --dry-run
+
+# full run on a rooted emulator with frida-server 16.7.19
+python scripts/pipeline.py --apk-dir apk/ --device emulator-5554 --package tech.vance.app --install --report report.json
+```
+
+**New SDK version?** Library names are randomized per build (random 8-letter strings) and offsets shift, so the pipeline identifies protection libs by content markers, not names. When a lib hash is unknown, the pipeline stops and prints the candidate hashes; reverse the two libs (Ghidra / zword), add an entry to `signatures/appprotectt.json`, and re-run. The signature DB is the only manual step.
+
+---
+
 ## Tools Used
 
 | Tool | Version | Purpose |
@@ -144,9 +172,14 @@ See [`docs/ANALYSIS.md`](docs/ANALYSIS.md) for the full technical writeup and [`
 ├── docs/
 │   ├── ANALYSIS.md          # Full protection analysis
 │   └── index.html           # Visual explainer (GitHub Pages)
+├── signatures/
+│   └── appprotectt.json     # Per-binary signature DB (sha256 → offsets)
 ├── scripts/
-│   ├── bypass.js            # Frida bypass script
-│   └── launcher.py          # Spawn-gated Frida launcher
+│   ├── bypass.js            # Frida bypass script (template)
+│   ├── launcher.py          # Spawn-gated Frida launcher
+│   ├── fingerprint.py       # Static APK fingerprinter
+│   ├── generate_bypass.py   # CONFIG generator
+│   └── pipeline.py          # End-to-end orchestrator
 └── diagrams/                # Architecture diagrams
 ```
 
