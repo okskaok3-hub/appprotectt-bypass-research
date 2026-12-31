@@ -1,6 +1,7 @@
 # AppProtectt — Protection Analysis & Bypass
 
 SDK: `ai.protectt.app.security.*`
+SDK version: **4.13.0** (verified — latest tested build)
 Date: 2026-12-30
 
 ---

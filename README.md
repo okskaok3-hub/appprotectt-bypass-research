@@ -32,6 +32,8 @@ This research reverse-engineers the SDK's five protection layers — from native
 
 The core weakness is a purely client-side protection model: no server-side attestation, no integrity binding, and all enforcement via `System.exit()` calls that can be hooked away.
 
+> **Verified through AppProtectt SDK 4.13.0** — reversed from Aspora `tech.vance.app` 9.0.27 (x86_64). This is the latest SDK build covered by this research. Newer SDK releases are not tested: library names are randomized per build and offsets shift, so run `scripts/fingerprint.py` to check whether a target build matches the signature DB before assuming it applies.
+
 ---
 
 ## Vendor — Protectt.ai
